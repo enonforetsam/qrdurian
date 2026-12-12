@@ -306,7 +306,7 @@
   }
   #artboard {
     touch-action: none;
-    transition: width .25s ease, height .25s ease, margin-top .25s ease;
+    /* Resize the artwork and its clipping frame in the same paint. */
   }
   body:not(.sheet-open) #artboard { cursor: pointer; }
   @keyframes qrshake {
@@ -331,7 +331,7 @@
   .btn:active { box-shadow: var(--n-inset-sm); color: var(--text); }
   .btn:disabled { opacity: .55; cursor: wait; box-shadow: var(--n-inset-sm); }
   .btn[hidden] { display: none; }
-  .btn:focus-visible { outline: none; box-shadow: var(--n-raised-sm), 0 0 0 3px var(--ring); }
+  .btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
   /* primary = the dark Generate / Download key: a raised near-black control */
   .btn.primary { background: var(--char); color: var(--char-ink);
     box-shadow: 0 1px 0 rgba(255,255,255,.08), 0 8px 16px rgba(32,33,36,.18); }
