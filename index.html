@@ -14,15 +14,12 @@
 <meta name="twitter:title" content="QR Durian — Free QR Code Designer" />
 <meta name="twitter:description" content="Design beautiful, custom QR codes in seconds. Free, no signup required." />
 <meta name="twitter:image" content="https://qrdurian.com/og.png" />
-<link rel="icon" type="image/svg+xml" href="durian.svg" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="icon" type="image/svg+xml" href="fruit.svg" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#F4F4EF" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js" integrity="sha384-50pczvCB0no/P1Foou0eD0Bul/9JKfIgx04I0bMpay6npYYwWTUgQxlGS5T7yKmn" crossorigin="anonymous"></script>
-<script src="https://unpkg.com/lucide@0.452.0" integrity="sha384-LSySZmn0vvhTQgRk/a4hpHC8UqzwD4/KwvbBryuft3BxzKIjaCd099VvkzXYA9dC" crossorigin="anonymous"></script>
+<script src="vendor/qr-code-styling.js"></script>
+<script src="vendor/lucide.min.js"></script>
 <style>
   :root {
     /* ---- clean white neumorphism — the chrome surface is FIXED (it does not
@@ -32,19 +29,27 @@
     --nl: #FFFFFF;               /* neumorphic highlight (top-left, light) */
     --nd: #D7D9D2;               /* neumorphic shadow  (bottom-right, soft) */
 
-    --bg: #F7F9F3;
+    --bg: #f5f6f2;
+    --sun: #ffda50;
+    --active: #e6f5ea;
+    --line: #dde3df;
+    --quiet: #f4f6f5;
+    --grid: #d6dcd5;
+    --positive: #176944;
+    --warn: #894209;
+    --title: "Urbanist", system-ui, sans-serif;
     --panel: var(--surface);
-    --panel-2: #EEF3E7;   /* inset controls share the surface colour */
-    --text: #243B2E;             /* ink — 14:1 on surface */
-    --muted: #626B62;            /* secondary ink — 5.4:1 */
-    --border: #DCE3D8;       /* neumorphism speaks in shadow, not borders */
+    --panel-2: #edf5ef;   /* inset controls share the surface colour */
+    --text: #172d24;             /* ink — 14:1 on surface */
+    --muted: #586760;            /* secondary ink — 5.4:1 */
+    --border: #dce3df;       /* neumorphism speaks in shadow, not borders */
     --border-2: rgba(32,33,36,.12);
-    --accent: #244937;           /* graphite accent — clean, neutral */
+    --accent: #14553d;           /* graphite accent — clean, neutral */
     --accent-ink: #ffffff;       /* text/icons on accent */
-    --char: #244937;             /* near-black — the Download colour, 16.9:1 */
+    --char: #14553d;             /* near-black — the Download colour, 16.9:1 */
     --char-hover: #183527;
     --char-ink: #ffffff;
-    --ring: #244937;
+    --ring: #14553d;
     --radius: 22px;
     --sat: env(safe-area-inset-top, 0px);
 
@@ -57,7 +62,7 @@
     --n-float: 0 1px 0 rgba(255,255,255,.78), 0 14px 28px rgba(32,33,36,.12);
     --shadow: 0 16px 48px rgba(36,59,46,.10);
     --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
-    --control: 44px; --chrome-height: 76px; --ease-out: cubic-bezier(0,0,.2,1); --duration: 180ms;
+    --control: 44px; --chrome-height: 72px; --ease-out: cubic-bezier(0,0,.2,1); --duration: 180ms;
   }
   /* The chrome stays white regardless of the design background. Only
      canvas-area helpers still read data-theme. */
@@ -472,7 +477,7 @@
   .ct-tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--n-inset); }
   [data-ctab="link"] .ct-view[data-view="existing"] { display: none; }
   [data-ctab="existing"] .ct-view[data-view="link"] { display: none; }
-  /* content type chips: Link / Wi-Fi / WhatsApp / vCard / Event / Pay Here */
+  /* Content type chooser */
   .type-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
   .type-chip {
     border: none; cursor: pointer; background: var(--surface); color: var(--muted);
@@ -987,32 +992,37 @@
   @media (min-width: 1100px) { #mTextTools { display: none !important; } }
 </style>
 <link rel="stylesheet" href="editor.css">
+<link rel="stylesheet" href="content.css">
+<link rel="stylesheet" href="batch.css">
+<link rel="stylesheet" href="library.css">
 </head>
 <body>
   <header>
-    <div class="brand" aria-label="qrdurian">
-      <span class="mark"><img src="durian.svg" alt="" /></span><span>qrdurian</span><span class="studio-label">STUDIO</span>
+    <div class="brand" aria-label="QR Durian">
+      <img src="fruit.svg" width="42" height="42" alt=""/><span>qrdurian</span>
     </div>
-    <div class="header-actions"><span class="local-first">Free to create. Yours to keep.</span>
-    <button class="shuffle-btn hist-btn hist-undo" id="undoBtn" aria-label="Undo" disabled><i data-lucide="undo-2"></i></button>
-    <button class="shuffle-btn hist-btn" id="redoBtn" aria-label="Redo" disabled><i data-lucide="redo-2"></i></button>
-    <button class="shuffle-btn" id="shuffleBtn" aria-label="Random design"><i data-lucide="shuffle"></i></button>
-    <button class="btn primary header-export" data-nav="export"><i data-lucide="download"></i><span>Export</span></button></div>
+    <span id="saveStatus" role="status"></span>
+    <div class="header-actions">
+      <button class="tool" id="batchBtn" aria-label="Bulk create" title="Bulk create"><i data-lucide="layers"></i><span>Bulk create</span></button>
+      <button class="tool" id="libraryBtn" aria-label="My designs" title="My designs"><i data-lucide="folder"></i><span>My designs</span></button>
+      <span class="vr"></span>
+      <button class="btn" id="saveBtn" aria-label="Save design" title="Save design"><i data-lucide="bookmark"></i><span>Save</span></button>
+      <button class="btn primary header-export" data-nav="export"><i data-lucide="download"></i><span>Export</span></button>
+    </div>
   </header>
 
   <div class="promo" id="remixPromo" hidden>
-    <span>✨ <b>You're remixing a shared design</b>&nbsp;— tweak the colours &amp; words, then share your own.</span>
+    <span>Shared design opened. Save a copy to keep your edits.</span>
     <button id="promoClose" aria-label="Dismiss">✕</button>
   </div>
 
   <main>
     <!-- STUDIO sidebar (≥1100px only): controls are reparented into the slots by placeStudio() -->
     <aside id="studioPanel" aria-label="Studio controls">
-      <div class="studio-intro"><p class="eyebrow">SMALL CODE. BIG POSSIBILITIES.</p><h1>Make a connection.</h1><p>A QR that feels like you.<br>Ready in a few little steps.</p></div>
       <nav class="studio-tabs" aria-label="Editor sections">
-        <button data-nav="content" aria-pressed="true">01 Content</button>
-        <button data-nav="style" aria-pressed="false">02 Design</button>
-        <button data-nav="export" aria-pressed="false">03 Export</button>
+        <button data-nav="content" aria-pressed="true"><i data-lucide="qr-code"></i>Content</button>
+        <button data-nav="style" aria-pressed="false"><i data-lucide="palette"></i>Design</button>
+        <button data-nav="export" aria-pressed="false"><i data-lucide="download"></i>Export</button>
       </nav>
       <div id="studioScroll">
         <button class="sp-sec" type="button" data-sec="content">Content<i data-lucide="chevron-down" class="sp-sec-chev"></i></button>
@@ -1024,7 +1034,7 @@
         <div class="sp-dock" id="slotExport"></div>
       </div>
 
-      <a class="sp-sig" href="https://krackeddevs.com" target="_blank" rel="noopener">made by KrackedDevs · free &amp; open source</a>
+      <div class="sp-sig"><i data-lucide="shield-check"></i> Your data stays in this browser</div>
     </aside>
     <button id="reopen" title="Show panel" aria-label="Show panel"><i data-lucide="panel-left-open"></i></button>
     <!-- LEFT: controls (desktop column / mobile bottom sheets) -->
@@ -1038,86 +1048,150 @@
       </div>
 
       <div class="panel active" data-panel="content" id="contentPanel" data-ctab="link">
-      <div class="panel-title">Where are we going?</div><p class="panel-description">Choose what happens after the scan.</p>
+      <div class="panel-title">QR content</div>
       <div class="ct-tabs">
-        <button class="ct-tab active" data-ctab="link" aria-pressed="true">Create new</button>
-        <button class="ct-tab" data-ctab="existing" aria-pressed="false">Restyle existing</button>
+        <button class="ct-tab active" data-ctab="link" aria-pressed="true"><i data-lucide="plus"></i>Create new</button>
+        <button class="ct-tab" data-ctab="existing" aria-pressed="false"><i data-lucide="scan-line"></i>Scan QR</button>
       </div>
 
       <div class="ct-view" data-view="link">
-      <div class="type-chips" id="typeChips" aria-label="Content type">
-        <button class="type-chip active" data-type="link">Link / text</button>
-        <button class="type-chip" data-type="wifi">Wi-Fi</button>
-        <button class="type-chip" data-type="wa">WhatsApp</button>
-        <button class="type-chip" data-type="vcard">vCard</button>
-        <button class="type-chip" data-type="event">Event</button>
-        <button class="type-chip" data-type="pay">Pay Here</button>
-      </div>
-      <div class="type-form" id="tfWifi" hidden>
-        <div class="form-field"><label for="tfWifiSsid">Network name (SSID)</label><input type="text" id="tfWifiSsid" placeholder="Network name (SSID)" autocomplete="off" /></div>
-        <div class="form-field"><label for="tfWifiPass">Password (optional)</label><input type="password" id="tfWifiPass" placeholder="Password" autocomplete="off" /></div>
-      </div>
-      <div class="type-form" id="tfWa" hidden>
-        <div class="form-field"><label for="tfWaPhone">Phone with country code</label><input type="tel" id="tfWaPhone" placeholder="Phone with country code ~ 60123456789" autocomplete="off" /></div>
-        <div class="form-field"><label for="tfWaMsg">Message (optional)</label><input type="text" id="tfWaMsg" placeholder="Pre-filled message (optional)" autocomplete="off" /></div>
-      </div>
-      <div class="type-form" id="tfVcard" hidden>
-        <div class="form-field"><label for="tfVcName">Full name</label><input type="text" id="tfVcName" placeholder="Full name" autocomplete="off" /></div>
-        <div class="row">
-          <div class="form-field"><label for="tfVcTel">Phone</label><input type="tel" id="tfVcTel" placeholder="Phone" autocomplete="off" /></div>
-          <div class="form-field"><label for="tfVcEmail">Email</label><input type="email" id="tfVcEmail" placeholder="Email" autocomplete="off" /></div>
-        </div>
-        <div class="row">
-          <div class="form-field"><label for="tfVcOrg">Company (optional)</label><input type="text" id="tfVcOrg" placeholder="Company (optional)" autocomplete="off" /></div>
-          <div class="form-field"><label for="tfVcUrl">Website (optional)</label><input type="text" id="tfVcUrl" placeholder="Website (optional)" autocomplete="off" /></div>
-        </div>
-      </div>
-      <div class="type-form" id="tfEvent" hidden>
-        <div class="form-field"><label for="tfEvTitle">Event title</label><input type="text" id="tfEvTitle" placeholder="Event title" autocomplete="off" /></div>
-        <div class="row">
-          <div class="form-field"><label for="tfEvStart">Starts</label><input type="datetime-local" id="tfEvStart" aria-label="Starts" /></div>
-          <div class="form-field"><label for="tfEvEnd">Ends</label><input type="datetime-local" id="tfEvEnd" aria-label="Ends" /></div>
-        </div>
-        <div class="form-field"><label for="tfEvLoc">Location (optional)</label><input type="text" id="tfEvLoc" placeholder="Location (optional)" autocomplete="off" /></div>
-      </div>
-      <div class="type-form" id="tfPay" hidden>
-        <div class="tf-note">Your bank app can export your DuitNow QR ~ save it, upload it here, and we restyle it.</div>
-        <button class="mini-btn" id="payGoBtn"><i data-lucide="scan-line"></i> Upload &amp; restyle my DuitNow QR</button>
+      <div id="codeTabs" role="group" aria-label="Edit QR code" hidden></div>
+      <div class="type-chips" id="typeChips" role="group" aria-label="Content type">
+        <button class="type-chip active" data-type="link"><i data-lucide="link-2"></i>Link</button>
+        <button class="type-chip" data-type="wifi"><i data-lucide="wifi"></i>Wi-Fi</button>
+        <button class="type-chip" data-type="wa"><i data-lucide="message-circle"></i>WhatsApp</button>
+        <button class="type-chip" data-type="vcard"><i data-lucide="contact"></i>Contact</button>
+        <button class="type-chip" data-type="email"><i data-lucide="mail"></i>Email</button>
+        <button class="type-chip" data-type="phone"><i data-lucide="phone"></i>Phone</button>
+        <button class="type-chip" data-type="sms"><i data-lucide="message-square-text"></i>SMS</button>
+        <button class="type-chip" data-type="event"><i data-lucide="calendar-days"></i>Event</button>
+        <button class="type-chip" data-type="location"><i data-lucide="map-pin"></i>Location</button>
+        <button class="type-chip" data-type="social"><i data-lucide="at-sign"></i>Social</button>
+        <button class="type-chip" data-type="text"><i data-lucide="align-left"></i>Text</button>
+        <button class="type-chip" data-type="pay"><i data-lucide="scan-line"></i>Pay Here</button>
       </div>
       <div class="field" id="rawContentField">
-        <label class="lbl" for="content">Website address or text</label>
-        <textarea id="content" placeholder="https://your-link.com" style="min-height:44px;"></textarea>
-        <div class="hint">Your QR updates as you type. No generate button needed.</div>
-        <div class="hint" id="contentHint" hidden style="color:var(--accent); font-weight:600;"></div>
+        <div class="link-heading">
+          <label class="lbl" for="content">Website address or text</label>
+          <button class="tool" id="campaignBtn" aria-label="Edit UTM campaign tags"><i data-lucide="tags"></i>UTM tags</button>
+        </div>
+        <textarea id="content" rows="1" placeholder="https://your-link.com" autocapitalize="off" spellcheck="false"></textarea>
       </div>
+      <div class="type-form" id="tfWifi" hidden>
+        <div class="form-field"><label for="tfWifiSsid">Network name (SSID)</label><input type="text" id="tfWifiSsid" placeholder="Guest Wi-Fi" autocomplete="off" spellcheck="false"></div>
+        <div class="form-field"><label for="tfWifiPass">Password (optional)</label><input type="password" id="tfWifiPass" placeholder="Leave blank for an open network" autocomplete="off"></div>
+        <div class="row">
+          <div class="form-field"><label for="tfWifiSecurity">Security</label><select id="tfWifiSecurity"><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option></select></div>
+          <div class="form-field"><label for="tfWifiHidden">Visibility</label><select id="tfWifiHidden"><option value="">Visible</option><option value="true">Hidden</option></select></div>
+        </div>
+        <p class="tf-note">Anyone with this QR or design link can read the password.</p>
+      </div>
+      <div class="type-form" id="tfWa" hidden>
+        <div class="form-field"><label for="tfWaPhone">WhatsApp number with country code</label><input type="tel" id="tfWaPhone" placeholder="+60 12 345 6789"></div>
+        <div class="form-field"><label for="tfWaMsg">Message (optional)</label><textarea id="tfWaMsg" rows="2" placeholder="Hi, can I book a table?"></textarea></div>
+      </div>
+      <div class="type-form" id="tfVcard" hidden>
+        <div class="form-field"><label for="tfVcName">Full name</label><input type="text" id="tfVcName" placeholder="Aina Tan"></div>
+        <div class="row">
+          <div class="form-field"><label for="tfVcTel">Phone</label><input type="tel" id="tfVcTel" placeholder="+60 12 345 6789"></div>
+          <div class="form-field"><label for="tfVcEmail">Email</label><input type="email" id="tfVcEmail" placeholder="aina@example.com"></div>
+        </div>
+        <div class="row">
+          <div class="form-field"><label for="tfVcOrg">Company</label><input type="text" id="tfVcOrg" placeholder="Name"></div>
+          <div class="form-field"><label for="tfVcRole">Job title</label><input type="text" id="tfVcRole" placeholder="Role"></div>
+        </div>
+        <div class="form-field"><label for="tfVcUrl">Website (optional)</label><input type="url" id="tfVcUrl" placeholder="https://example.com"></div>
+      </div>
+      <div class="type-form" id="tfEmail" hidden>
+        <div class="form-field"><label for="tfEmailTo">Email address</label><input type="email" id="tfEmailTo" placeholder="hello@example.com"></div>
+        <div class="form-field"><label for="tfEmailSubject">Subject (optional)</label><input type="text" id="tfEmailSubject" placeholder="New enquiry"></div>
+        <div class="form-field"><label for="tfEmailBody">Message (optional)</label><textarea id="tfEmailBody" rows="3" placeholder="I’d like to know more about…"></textarea></div>
+      </div>
+      <div class="type-form" id="tfPhone" hidden>
+        <div class="form-field"><label for="tfPhoneNumber">Number to call</label><input type="tel" id="tfPhoneNumber" placeholder="+60 12 345 6789"></div>
+      </div>
+      <div class="type-form" id="tfSms" hidden>
+        <div class="form-field"><label for="tfSmsNumber">Mobile number</label><input type="tel" id="tfSmsNumber" placeholder="+60 12 345 6789"></div>
+        <div class="form-field"><label for="tfSmsBody">Text message (optional)</label><textarea id="tfSmsBody" rows="3" placeholder="Please send me the details."></textarea></div>
+      </div>
+      <div class="type-form" id="tfEvent" hidden>
+        <div class="form-field"><label for="tfEvTitle">Event title</label><input type="text" id="tfEvTitle" placeholder="Opening night"></div>
+        <div class="form-field"><label for="tfEvStart">Starts (local time)</label><input type="datetime-local" id="tfEvStart"></div>
+        <div class="form-field"><label for="tfEvEnd">Ends (optional)</label><input type="datetime-local" id="tfEvEnd"></div>
+        <div class="form-field"><label for="tfEvLoc">Location (optional)</label><input type="text" id="tfEvLoc" placeholder="Venue or meeting link"></div>
+        <div class="form-field"><label for="tfEvNotes">Description (optional)</label><textarea id="tfEvNotes" rows="2"></textarea></div>
+      </div>
+      <div class="type-form" id="tfLocation" hidden>
+        <div class="form-field"><label for="tfPlace">Place or street address</label><input type="text" id="tfPlace" placeholder="Central Market, Kuala Lumpur"></div>
+        <p class="tf-note">Or enter coordinates to pinpoint a spot in Google Maps.</p>
+        <div class="row">
+          <div class="form-field"><label for="tfLat">Latitude</label><input type="text" inputmode="decimal" id="tfLat" placeholder="3.1453"></div>
+          <div class="form-field"><label for="tfLng">Longitude</label><input type="text" inputmode="decimal" id="tfLng" placeholder="101.6951"></div>
+        </div>
+      </div>
+      <div class="type-form" id="tfSocial" hidden>
+        <div class="form-field"><label for="tfPlatform">Platform</label><select id="tfPlatform">
+          <option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="youtube">YouTube</option>
+          <option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="x">X</option>
+          <option value="telegram">Telegram</option><option value="threads">Threads</option><option value="github">GitHub</option>
+        </select></div>
+        <div class="form-field"><label for="tfHandle">Profile handle</label><input type="text" id="tfHandle" placeholder="@yourname" spellcheck="false" autocapitalize="off"></div>
+      </div>
+      <div class="type-form" id="tfText" hidden>
+        <div class="form-field"><label for="tfTextBody">Plain text</label><textarea id="tfTextBody" rows="4" placeholder="Write a note or paste several lines…"></textarea></div>
+      </div>
+      <div class="type-form" id="tfPay" hidden>
+        <p class="tf-note">Save your DuitNow QR from your bank app. Import the image here to apply the Pay Here design.</p>
+        <button class="mini-btn" id="payGoBtn"><i data-lucide="scan-line"></i> Import DuitNow QR</button>
+      </div>
+      <div class="hint" id="contentHint" role="status" hidden></div>
+      <details id="qrDetails" hidden>
+        <summary>View encoded content</summary>
+        <textarea id="qrPayload" aria-label="Encoded content" readonly rows="3"></textarea>
+        <button class="mini-btn" id="copyPayload"><i data-lucide="copy"></i><span>Copy content</span></button>
+        <span class="hint" id="payloadStatus" role="status"></span>
+      </details>
       <p class="content-feedback" id="contentFeedback" role="status" hidden></p>
         <div class="content-actions">
           <button class="mini-btn" id="addQrBtn"><i data-lucide="plus"></i> Add another QR</button>
           <span style="flex:1"></span>
-          <button class="btn primary" id="generateBtn">Make it yours <i data-lucide="arrow-right"></i></button>
+          <button class="btn primary" id="generateBtn">Customize design <i data-lucide="arrow-right"></i></button>
         </div>
 
       </div>
 
       <div class="ct-view" data-view="existing">
         <button class="ct-upload" id="beautifyBtn">
-          <i data-lucide="scan-line"></i>
-          <span class="ct-upload-title">Upload a photo or screenshot of your QR</span>
-          <span class="hint">We read it — you restyle it. Ugly bank codes welcome.</span>
+          <i data-lucide="image-up"></i>
+          <span class="ct-upload-title">Choose a QR image</span>
+          <span class="hint">Drop a photo here or paste a screenshot.</span>
         </button>
-        <input type="file" id="qrUpload" accept="image/*" hidden />
-        <div class="hint" id="beautifyStatus" hidden style="color:var(--accent); font-weight:600;"></div>
+        <input type="file" id="qrUpload" accept="image/*" hidden>
+        <button class="mini-btn" id="cameraBtn"><i data-lucide="camera"></i> Scan with camera</button>
+        <p class="hint">Images stay on this device. Scanned links won’t open automatically.</p>
+        <div class="hint" id="beautifyStatus" role="status" hidden></div>
+        <dialog id="qrCamera" aria-labelledby="cameraTitle">
+          <h2 id="cameraTitle">Scan a QR code</h2>
+          <video id="scanVideo" playsinline muted></video>
+          <p class="hint" id="cameraStatus" role="status">Starting camera…</p>
+          <button class="mini-btn" id="stopScan">Close camera</button>
+        </dialog>
       </div>
       </div>
 
       <div class="panel" data-panel="style">
-      <div class="panel-title">A little personality.</div><p class="panel-description">Start with a look. Make it your own.</p>
+      <div class="panel-title">Customize design</div>
       <div class="design-tabs"><button data-nav="style" aria-pressed="true">QR style</button><button data-nav="scene" aria-pressed="false">Artboard</button></div>
-      <div class="theme-head">Themes</div>
+      <div class="theme-head">Looks<button id="mobileShuffle" class="tool"><i data-lucide="shuffle"></i>Shuffle</button></div>
       <div class="looks" id="looksStrip" aria-label="Theme slider" role="listbox"></div>
+      <div class="shape-row">
+        <span class="clabel" id="dotLabel">Module shape</span>
+        <div class="mini-presets" id="dotPresets" aria-labelledby="dotLabel"></div>
+      </div>
       <div class="crow">
-        <span class="clabel">Ink</span>
+        <span class="clabel">Finish</span>
         <div class="mini-presets" id="inkPresets">
+          <button class="preset sm txt" data-ink="sharp"><div class="ptxt">Sharp</div></button>
           <button class="preset sm txt active" data-ink="press"><div class="ptxt">Press</div></button>
           <button class="preset sm txt" data-ink="stamp"><div class="ptxt">Stamp</div></button>
           <button class="preset sm txt" data-ink="brush"><div class="ptxt">Brush</div></button>
@@ -1138,6 +1212,14 @@
         </div>
       </div>
 
+      <div class="crow">
+        <span class="clabel">Corner centers</span>
+        <div class="mini-presets" id="eyePresets">
+          <button class="preset sm txt active" data-eye="auto">Auto</button>
+          <button class="preset sm" data-eye="dot" aria-label="Circle center"><i data-lucide="circle"></i></button>
+          <button class="preset sm" data-eye="square" aria-label="Square center"><i data-lucide="square"></i></button>
+        </div>
+      </div>
       <div class="crow" id="colorsRow">
         <div class="color-chips">
           <button class="chip-color" id="fgChip"><span class="cdot" id="fgDot"></span> Ink</button>
@@ -1147,11 +1229,18 @@
       </div>
 
       <div class="crow">
-        <span class="clabel">QR Outline</span>
+        <label for="outlineW" class="clabel">Outline</label>
         <button class="chip-color compact" id="outChip" aria-label="Outline color"><span class="cdot" id="outDot"></span></button>
         <input type="range" id="outlineW" aria-label="QR outline width" min="0" max="10" value="7" />
         <span class="val" id="outlineWVal">7</span>
       </div>
+      <div class="crow adjust"><label class="clabel" for="cardRadius">Card corners</label>
+        <input type="range" id="cardRadius" min="0" max="24" />
+        <output class="val" for="cardRadius" id="cardRadiusVal"></output></div>
+      <div class="crow adjust"><label class="clabel" for="qrScale">QR size</label>
+        <input type="range" id="qrScale" min="35" max="80" />
+        <output class="val" for="qrScale" id="qrScaleVal"></output></div>
+      <button class="mini-btn" id="recenter"><i data-lucide="scan"></i>Reset positions</button>
       <details class="saved-style"><summary>Your reusable style</summary>
         <p class="hint">Keep your colors, font and QR styling on this device.</p>
         <div class="row"><button class="mini-btn" id="saveStyle">Save this style</button><button class="mini-btn" id="useStyle" disabled>Apply saved style</button></div>
@@ -1160,14 +1249,20 @@
       </div>
 
       <div class="panel" data-panel="scene">
-      <div class="panel-title">Make it yours.</div><p class="panel-description">The finishing touches, all in one place.</p>
+      <div class="panel-title">Customize design</div>
       <div class="design-tabs"><button data-nav="style" aria-pressed="false">QR style</button><button data-nav="scene" aria-pressed="true">Artboard</button></div>
       <div class="crow">
         <span class="clabel">Background</span>
         <div class="mini-presets" id="bgStylePresets">
           <button class="preset sm txt active" data-scenebg="gradient"><div class="ptxt">Gradient</div></button>
+          <button class="preset sm txt" data-scenebg="blend"><div class="ptxt">Blend</div></button>
           <button class="preset sm txt" data-scenebg="solid"><div class="ptxt">Solid</div></button>
         </div>
+      </div>
+      <div class="crow" id="blendOptions" hidden>
+        <span class="clabel">Gradient colors</span>
+        <button class="chip-color" id="startChip"><span class="cdot" id="startDot"></span>Start</button>
+        <button class="chip-color" id="endChip"><span class="cdot" id="endDot"></span>End</button>
       </div>
       <div class="crow">
         <span class="clabel">Texture</span>
@@ -1176,8 +1271,11 @@
           <i data-lucide="chevron-down"></i>
         </button>
       </div>
+      <div class="crow adjust"><label class="clabel" for="textureOpacity">Pattern strength</label>
+        <input type="range" id="textureOpacity" min="0" max="100" />
+        <output class="val" for="textureOpacity" id="textureOpacityVal"></output></div>
       <div class="crow">
-        <span class="clabel">Margin</span>
+        <label for="margin" class="clabel">Margin</label>
         <input type="range" id="margin" aria-label="QR margin" min="0" max="10" value="2" />
         <span class="val" id="marginVal">2</span>
       </div>
@@ -1186,6 +1284,15 @@
         <button class="chip-color compact" id="capChip" aria-label="Caption color"><span class="cdot" id="capDot"></span></button>
         <input type="text" id="caption" aria-label="Caption" placeholder="None" value="SCAN ME" maxlength="80" style="flex:1; max-width:190px;" />
       </div>
+      <div class="crow"><span class="clabel">Font</span>
+      <button class="select" id="fontSelect">
+        <span id="fontSelLabel">Urbanist</span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+      </div>
+      <div class="crow adjust"><label class="clabel" for="capSize">Caption size</label>
+        <input type="range" id="capSize" min="24" max="85" />
+        <output class="val" for="capSize" id="capSizeVal"></output></div>
       <div class="crow">
         <span class="clabel">Logo</span>
         <div class="logo-mini">
@@ -1195,6 +1302,9 @@
           <input type="file" id="logoInput" accept="image/*" hidden />
         </div>
       </div>
+      <div class="crow adjust"><label class="clabel" for="logoSize">Logo size</label>
+        <input type="range" id="logoSize" min="10" max="45" />
+        <output class="val" for="logoSize" id="logoSizeVal"></output></div>
       <div class="crow">
         <span class="clabel">Quick logo</span>
         <div class="emoji-row" id="emojiRow"></div>
@@ -1208,7 +1318,11 @@
 
       <div class="color-pop" id="colorPop" hidden>
         <div class="swatches" id="popSwatches"></div>
-        <button class="mini-btn" id="popCustom">Custom…</button>
+        <div class="row">
+          <input type="text" id="hexColor" maxlength="7" aria-label="Hex color" spellcheck="false" />
+          <button class="mini-btn" id="popCustom"><i data-lucide="pipette"></i>Picker</button>
+        </div>
+        <span class="hint" id="hexError" hidden>Enter six hex digits, like #163300.</span>
         <input type="color" id="popInput" class="vhid" tabindex="-1" aria-hidden="true" />
       </div>
 
@@ -1220,7 +1334,17 @@
 
     <!-- Artboard -->
     <section class="preview" aria-label="Editor">
-      <div class="preview-heading"><span class="eyebrow">LIVE PREVIEW</span><div class="preview-verdict"><span id="renderStatus" role="status">Preparing your QR…</span><span class="scan-badge" id="scanBadge" role="status" aria-live="polite"></span></div></div>
+      <div class="preview-heading">
+        <div class="canvas-history">
+          <button class="tool" id="undoBtn" aria-label="Undo" title="Undo" disabled><i data-lucide="undo-2"></i></button>
+          <button class="tool" id="redoBtn" aria-label="Redo" title="Redo" disabled><i data-lucide="redo-2"></i></button>
+        </div>
+        <div id="canvasTools">
+          <button class="tool" id="quickText"><i data-lucide="type"></i>Text</button>
+          <button class="tool" id="quickSticker"><i data-lucide="sticker"></i>Sticker</button>
+          <button class="tool" id="quickLogo"><i data-lucide="image-plus"></i>Logo</button>
+        </div>
+        <div class="preview-verdict"><span id="renderStatus" role="status">Preparing your QR…</span><button class="scan-badge" id="scanBadge" aria-live="polite" title="Scan details"></button></div></div>
       <div class="editor-section">
         <div class="artboard-wrap" id="artboardWrap">
           <canvas id="artboard" aria-label="QR design preview"></canvas>
@@ -1229,7 +1353,13 @@
         </div>
       </div>
       <div class="preview-footer"><span id="destinationSummary"></span><span id="previewFormat"></span></div>
-      <p class="preview-note">From the café counter to your next big thing.</p>
+      <div class="theme-dock">
+        <button class="tool" id="shuffleBtn" aria-label="Shuffle look" title="Shuffle look"><i data-lucide="shuffle"></i><span>Shuffle</span></button>
+        <span class="vr"></span>
+        <button class="tool" id="looksPrev" aria-label="Previous looks"><i data-lucide="chevron-left"></i></button>
+        <div id="dockLooks"></div>
+        <button class="tool" id="looksNext" aria-label="Next looks"><i data-lucide="chevron-right"></i></button>
+      </div>
     </section>
 
     <!-- Studio bottom bar (≥1100px only): THE bar — logo, sections, text tools,
@@ -1245,10 +1375,6 @@
       <span class="eb-sep"></span>
       <button class="mini-btn" id="addTextBtn"><i data-lucide="plus"></i> Text</button>
       <button class="mini-btn" id="addStickerBtn"><i data-lucide="sticker"></i> Sticker</button>
-      <button class="select eb-font" id="fontSelect">
-        <span id="fontSelLabel">Urbanist</span>
-        <i data-lucide="chevron-down"></i>
-      </button>
       <button class="chip-color compact" id="tbCapChip" aria-label="Text color"><span class="cdot" id="tbCapDot"></span></button>
       <span class="eb-flex"></span>
       <div class="fmt-chips" id="fmtChips" aria-label="Canvas size"></div>
@@ -1268,9 +1394,9 @@
       <span class="step" data-step="scene"></span>
       <span class="step" data-step="export"></span>
     </div>
-    <h2 class="export-title">Out into the world.</h2><p class="panel-description">Your design, ready for any surface.</p>
+    <h2 class="export-title">Export design</h2>
     <p id="exportFeedback" role="status">Test the downloaded file on your phone before printing.</p>
-    <label class="lbl">Size</label>
+    <label class="lbl" for="fmtSelect">Artboard size</label>
     <button class="select" id="fmtSelect">
       <span id="fmtSelLabel">Square · 2048 × 2048 px</span>
       <i data-lucide="chevron-down"></i>
@@ -1283,15 +1409,36 @@
         <button class="preset sm txt active" data-ft="png"><div class="ptxt">PNG</div></button>
         <button class="preset sm txt" data-ft="jpg"><div class="ptxt">JPG</div></button>
         <button class="preset sm txt" data-ft="svg"><div class="ptxt">SVG</div></button>
+        <button class="preset sm txt" data-ft="pdf"><div class="ptxt">PDF</div></button>
       </div>
     </div>
     <div class="hint" id="ftHint" style="margin-top:-4px;">Full design with ink texture and background.</div>
+    <div id="outputSize" class="crow">
+      <label for="imageSize" class="clabel">Resolution</label>
+      <select id="imageSize">
+        <option value="0">Original</option><option value="512">512 px</option>
+        <option value="1024">1024 px</option><option value="2048">2048 px</option>
+        <option value="3000">3000 px</option><option value="4096">4096 px</option>
+      </select>
+    </div>
+    <label class="lbl" for="fileName">File name</label>
+    <input id="fileName" type="text" placeholder="qrdurian-square" maxlength="90" />
     <div class="export-actions">
       <button class="btn primary" id="downloadBtn"><i data-lucide="download"></i><span class="bl">Download<span class="sub">to Files</span></span></button>
       <button class="btn" id="copyImgBtn"><i data-lucide="copy"></i><span class="bl">Copy<span class="sub">as image</span></span></button>
       <button class="btn" id="shareBtn"><i data-lucide="image-down"></i><span class="bl">Save to Photos<span class="sub">via share sheet</span></span></button>
     </div>
     <button class="textbtn" id="copyLinkBtn"><i data-lucide="link"></i> Copy design link</button>
+    <p class="hint" id="linkHint"></p>
+    <details class="saved-style" id="codeOnly">
+      <summary>Download QR only</summary>
+      <p class="hint">Get the selected code with a clear margin, ready for a light background. No caption or artboard.</p>
+      <div class="row">
+        <button class="mini-btn" id="codePng">Transparent PNG</button>
+        <button class="mini-btn" id="codeSvg">Vector SVG</button>
+      </div>
+    </details>
+    <button class="mini-btn" id="batchExportBtn"><i data-lucide="layers"></i> Bulk create with this style</button>
     <div class="sheet-foot">
       <button class="sheet-close" id="navBack2" aria-label="Back"><i data-lucide="chevron-left"></i></button>
     </div>
@@ -1303,6 +1450,104 @@
     <button class="nav-item export" data-nav="export" aria-label="Export"><i data-lucide="download"></i><span>Export</span></button>
   </nav>
 
+  <dialog id="batchDialog" aria-labelledby="batchTitle" aria-describedby="batchInfo">
+    <div class="batch-top">
+      <h2 id="batchTitle">Create in bulk</h2>
+      <button class="btn" id="batchClose" aria-label="Close bulk creator" autofocus><i data-lucide="x"></i></button>
+    </div>
+    <p id="batchInfo">Make up to 50 PNGs in your current style, one code per image. Your list stays on this device.</p>
+    <fieldset id="batchFields" aria-label="Bulk QR settings">
+      <div class="batch-row">
+        <div class="batch-modes" role="group" aria-label="Input format">
+          <button id="batchLines" aria-pressed="true">List</button>
+          <button id="batchCSV" aria-pressed="false">CSV</button>
+        </div>
+        <button id="batchImport" class="btn"><i data-lucide="upload"></i>Import file</button>
+        <input id="batchFile" aria-label="Select a CSV or text file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+      </div>
+      <div class="batch-row">
+        <label id="batchLabel" for="batchInput">One link or text per line</label>
+        <button id="batchExample">Try example</button>
+      </div>
+      <textarea id="batchInput" rows="5" spellcheck="false" autocomplete="off" autocorrect="off"
+        autocapitalize="none" aria-describedby="batchStatus"></textarea>
+      <label id="batchNameOption" hidden><input type="checkbox" id="batchNames">Use names as captions</label>
+      <div class="batch-row batch-size">
+        <label for="batchSize">PNG size</label>
+        <select id="batchSize"><option value="1024"></option><option value="2048"></option></select>
+      </div>
+    </fieldset>
+    <div class="batch-bottom">
+      <progress id="batchProgress" aria-label="QR codes created" value="0" max="50" hidden></progress>
+      <p id="batchStatus" role="status" aria-live="polite"></p>
+      <button id="batchRun" class="btn primary"><i data-lucide="file-archive"></i><span>Download ZIP</span></button>
+    </div>
+  </dialog>
+
+  <dialog id="designLibrary" class="project-dialog" aria-labelledby="libraryTitle">
+    <div class="project-title">
+      <h2 id="libraryTitle">My designs</h2>
+      <button class="project-icon" data-dismiss aria-label="Close my designs"><i data-lucide="x"></i></button>
+    </div>
+    <p>Saved in this browser. Download an editable file to keep a backup or move to another device.</p>
+    <div class="project-tools">
+      <button id="newDesign"><i data-lucide="plus"></i> New design</button>
+      <button id="importDesign"><i data-lucide="folder-open"></i> Open file</button>
+      <input type="file" id="designFile" accept=".json,application/json" hidden>
+    </div>
+    <input type="search" id="projectSearch" placeholder="Search designs" aria-label="Search designs" hidden>
+    <p id="libraryNote" role="status"></p>
+    <div id="projectList"></div>
+    <button class="project-primary" id="librarySave"><i data-lucide="save"></i> Save current design</button>
+  </dialog>
+
+  <dialog id="designAction" class="project-dialog" aria-labelledby="designActionTitle" aria-describedby="designActionInfo">
+    <form id="projectForm">
+      <div class="project-title">
+        <h2 id="designActionTitle"></h2>
+        <button class="project-icon" type="button" data-dismiss aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <label id="projectNameField" for="projectName">Design name
+        <input id="projectName" maxlength="64" autocomplete="off" required>
+      </label>
+      <p id="designActionInfo"></p>
+      <p id="projectError" role="alert" hidden></p>
+      <div class="project-tools">
+        <button id="projectCancel" type="button" data-dismiss>Cancel</button>
+        <button id="projectCopy" type="button" hidden>Save as copy</button>
+        <button class="project-primary" id="projectConfirm" type="submit"></button>
+      </div>
+      <button id="projectBackup" type="button"><i data-lucide="file-down"></i> Download editable file</button>
+    </form>
+  </dialog>
+  <div id="projectToast" role="status" hidden></div>
+
+  <dialog id="campaign" aria-labelledby="campaignTitle">
+    <form method="dialog" id="campaignForm">
+      <div class="campaign-title"><h2 id="campaignTitle">Campaign tags</h2>
+        <button class="tool" type="button" id="campaignClose" aria-label="Close campaign tags"><i data-lucide="x"></i></button>
+      </div>
+      <p>Tag a website link so your own analytics can identify visits from this QR code.</p>
+      <label>Source<input name="utm_source" placeholder="restaurant" maxlength="120" /></label>
+      <label>Medium<input name="utm_medium" placeholder="qr" maxlength="120" /></label>
+      <label>Campaign<input name="utm_campaign" placeholder="weekend-menu" maxlength="120" /></label>
+      <label>Content (optional)<input name="utm_content" placeholder="table-3" maxlength="120" /></label>
+      <label>Term (optional)<input name="utm_term" placeholder="lunch" maxlength="120" /></label>
+      <p id="campaignResult" role="status"></p>
+      <div class="row">
+        <button class="btn" id="campaignClear" type="button">Clear tags</button>
+        <button class="btn primary" id="campaignApply">Apply to link</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="scanDialog" aria-labelledby="scanTitle">
+    <form method="dialog"><h2 id="scanTitle">Scan check</h2>
+      <button class="tool" aria-label="Close scan details"><i data-lucide="x"></i></button>
+    </form>
+    <p id="scanReport"></p>
+    <ul id="scanList"></ul>
+    <button class="btn primary" id="scanFix">Increase contrast and reset QR layout</button>
+  </dialog>
   <!-- embed mode only (?embed=1): quiet attribution in the corner -->
   <a class="embed-badge" id="embedBadge" href="https://qrdurian.com" target="_blank" rel="noopener">Designed on qrdurian</a>
 
@@ -1311,6 +1556,9 @@
 
   const FORMATS = {
     square:    { w: 2048, h: 2048, label: "2048 × 2048 px · sticker / social" },
+    wide:      { w: 1920, h: 1080, label: "1920 × 1080 px · presentation" },
+    portrait:  { w: 1080, h: 1350, label: "1080 × 1350 px · social post" },
+    business:  { w: 1063, h: 638, label: "1063 × 638 px · 90 × 54 mm" },
     wallpaper: { w: 1290, h: 2796, label: "1290 × 2796 px · phone lock screen" },
     poster:    { w: 2480, h: 3508, label: "2480 × 3508 px · A4 @ 300 DPI" },
     story:     { w: 1080, h: 1920, label: "1080 × 1920 px · 9:16 story" },
@@ -1327,19 +1575,25 @@
     data: "https://qrdurian.com",
     dotType: "rounded",
     cornerType: "extra-rounded",
-    fg: "#18181b",
+    fg: "#123e2e",
     base: "#ffffff", /* the card under the QR */
-    bg: "#F4F4EF",   /* page / scene background — warm white */
-    outline: "#18181b",
-    outlineW: 7,     /* 0 = no outline */
-    capColor: "#18181b",
+    bg: "#ffda55",
+    outline: "#123e2e",
+    outlineW: 4,     /* 0 = no outline */
+    capColor: "#123e2e",
     capFont: "Urbanist",
     margin: 2,
+    cardRadius: 16,
+    capSize: 42,
+    logoSize: 40,
+    eyeType: "auto",
+    textureOpacity: 100,
+    gradientEnd: "#ff9e57",
     inkMood: "press",
     logo: undefined,
     format: "square",
     sceneBg: "gradient",
-    texture: "waves",
+    texture: "orchard",
     qrScale: 0.58,
     pos: "center",
     caption: "SCAN ME",
@@ -1372,33 +1626,27 @@
     "Bebas Neue":       { gf: "Bebas+Neue", probe: '24px "Bebas Neue"' }, // single 400 weight
     "Space Mono":       { gf: "Space+Mono:wght@400;700" },
   };
-  const loadedFonts = new Set(["Urbanist"]);
   function ensureFont(family) {
-    if (loadedFonts.has(family) || !FONT_DEFS[family]) return Promise.resolve();
-    loadedFonts.add(family);
-    return new Promise((res) => {
-      const l = document.createElement("link");
-      l.rel = "stylesheet";
-      l.href = "https://fonts.googleapis.com/css2?family=" + FONT_DEFS[family].gf + "&display=swap";
-      l.onload = () => document.fonts.load(FONT_DEFS[family].probe || `700 24px "${family}"`).then(res, res);
-      l.onerror = () => res(); // offline? canvas falls back to Urbanist
-      document.head.appendChild(l);
-    });
+    if (!Object.hasOwn(FONT_DEFS, family)) return Promise.resolve();
+    return document.fonts.load(FONT_DEFS[family].probe || '700 24px "' + family + '"').catch(() => {});
   }
 
   // ================= QR rendering (cached image) =================
+  // This version of qr-code-styling takes one byte per JS code unit.
+  // Pass UTF-8 bytes so names, non-Latin text and emoji survive a scan.
+  const qrEncoder = new TextEncoder();
   function currentOpts(size, transparentBg = false, data = state.data) {
     return {
       width: size, height: size, type: "canvas",
-      data: data || " ",
+      data: String.fromCharCode(...qrEncoder.encode(data || " ")),
       margin: Math.round(state.margin * size / 320),
       qrOptions: { errorCorrectionLevel: state.logo ? "H" : "Q" },
       dotsOptions: { type: state.dotType, color: state.fg },
       cornersSquareOptions: { type: state.cornerType, color: state.fg },
-      cornersDotOptions: { type: state.cornerType === "extra-rounded" ? "dot" : state.cornerType, color: state.fg },
+      cornersDotOptions: { type: state.eyeType === "auto" ? (state.cornerType === "square" ? "square" : "dot") : state.eyeType, color: state.fg },
       backgroundOptions: { color: transparentBg ? "rgba(0,0,0,0)" : cardColor() },
       image: state.logo,
-      imageOptions: { crossOrigin: "anonymous", margin: Math.round(6 * size / 320), imageSize: 0.4 },
+      imageOptions: { crossOrigin: "anonymous", margin: Math.round(6 * size / 320), imageSize: state.logoSize / 100 },
     };
   }
 
@@ -1427,6 +1675,7 @@
       try {
         const imgs = await Promise.all(codes().map((d) => qrImageAt(1024, true, d)));
         if (t === qrToken) {
+          if (qrOverflow) setContentReady(true);
           qrOverflow = false; qrPending = false;
           $("renderStatus").textContent = "Ready · checking scan";
           qrImgs = imgs.map((img) => inkify(img, 1024));
@@ -1439,7 +1688,7 @@
         if (t === qrToken) {
           qrOverflow = true; qrPending = false;
           $("renderStatus").textContent = /overflow/i.test(String(e)) ? "Too much data — shorten the content" : "Could not render — edit the content to retry";
-          setContentReady(false, $("renderStatus").textContent);
+          setContentReady(false, $("renderStatus").textContent, true);
         }
       }
     }, 120);
@@ -1473,9 +1722,59 @@
   // ================= Background textures =================
   const STAR = "M16 4.9L19.39 8.2L24.1 7.85L24.57 12.55L28.41 15.31L25.75 19.22L26.91 23.8L22.36 25.08L20.31 29.34L16 27.4L11.69 29.34L9.64 25.08L5.09 23.8L6.25 19.22L3.59 15.31L7.43 12.55L7.9 7.85L12.61 8.2Z";
   const TEXTURE_NAMES = {
-    none: "None", durians: "Durians", topo: "Topography", dots: "Dots", grid: "Grid",
+    none: "None", orchard: "Orchard", durians: "Durians", topo: "Topography", dots: "Dots", grid: "Grid",
     stripes: "Stripes", waves: "Waves", crosses: "Crosses", spikes: "Spikes", leaves: "Leaves", hex: "Hexagons",
   };
+  // All decorative shapes are original, normalized to a 500-unit square.
+  // One geometry list feeds both the printable vector and Canvas painters.
+  const orchardInk = "#194c33", sunlit = "#fff6ce";
+  const sprig = [
+    ["#377643","M0 0 Q20 -31 83 -26 Q68 0 30 3Z"],
+    ["#75a738","M0 0 Q63 -16 75 29 Q26 36 0 0Z"],
+    ["#1e5b3a","M0 0 Q38 16 31 66 Q-6 41 0 0Z"],
+    ["none","M0 0Q40 -12 70 -21 M4 0 Q46 5 66 25 M0 0 Q21 22 28 55",sunlit,1.8]
+  ];
+  const husk = [
+    ["#724827","M-4 -41Q-8 -67 8 -76L15 -69Q1 -56 4 -40Z",orchardInk,2.8],
+    ["#377744","M1 -55Q-12 -81 -44 -68 Q-29 -49 1 -55Z"],
+    ["#568f38","M0 -53L10 -60 14 -51 24 -55 25 -45 37 -48 36 -37 48 -37 45 -26 56 -23 50 -13 60 -7 53 1 61 10 52 15 56 27 46 27 48 38 37 37 36 48 27 45 22 55 12 50 6 59 -3 52 -10 59 -17 50 -27 55 -30 44 -41 46 -40 34 -51 35 -48 23 -57 20 -52 11 -60 3 -53 -4 -59 -14 -48 -17 -51 -28 -40 -28 -39 -39 -28 -37 -25 -49 -15 -45 -10 -56Z",orchardInk,3.2],
+    ["#a8c743","M-3 -46Q52 -42 47 10Q43 49 -3 49Q-44 42 -46 5Q-50 -30 -3 -46Z"],
+    [sunlit,"M0 -44Q39 -30 41 6Q39 45 2 43Q-37 40 -40 8Q-41 -28 0 -44Z",orchardInk,2.6],
+    ["#f6ac1d","M-3 -30 Q-30 -17 -28 12 Q-27 35 -9 32Q4 29 -3 12 Q-6 3 0 -6Q6 -21 -3 -30Z",orchardInk,2],
+    ["#ffd645","M-3 -30 Q-31 -13 -25 16 Q-12 29 -9 18 Q-15 5 -7 -6Q-1 -17 -3 -30Z"],
+    ["#ffa91e","M11 -24 Q1 -7 6 6 Q13 15 6 29 Q21 36 28 19 Q36 -1 11 -24Z",orchardInk,2],
+    ["#ffcf2e","M11 -21Q4 -11 8 0Q19 10 13 24Q29 21 26 5Q22 -10 11 -21Z"],
+    ["none","M-10 -14Q-19 -6 -18 3 M16 -7Q20 -2 20 4",sunlit,3.5],
+    ["none","M-35 -21l1 -8 6 1M34 -24l6 0 2 7M-48 4l-3 -6 5 -3M42 24l7 -5 -2 -4M-28 38l8 0 0 5M20 39l4 -1 0 5",orchardInk,2.2]
+  ];
+  const starburst = [[sunlit, "M0 -16Q2 -2 13 0Q2 2 0 16Q-2 2 -13 0Q-2 -2 0 -16Z"]];
+  const seed = [["#dc9622","M-3 -4q3 -2 6 1q2 5 -2 7q-6 0 -4 -8Z"]];
+  function orchard(W, H, ctx) {
+    const u = Math.min(W,H)/500;
+    const art = [];
+    function stamp(shape, x, y, angle, scale) {
+      const a = (x < 0 ? W : 0) + u*x, b = (y < 0 ? H : 0) + u*y, k = scale*u;
+      if (ctx) { ctx.save(); ctx.translate(a,b); ctx.rotate(angle*Math.PI/180); ctx.scale(k,k); ctx.lineJoin = ctx.lineCap = "round"; }
+      else art.push('<g transform="translate(' + a + ' ' + b + ') rotate(' + angle + ') scale(' + k + ')" stroke-linejoin="round" stroke-linecap="round">');
+      for (const [fill,d,stroke,width] of shape) {
+        if (ctx) {
+          const p = new Path2D(d);
+          if (fill !== "none") { ctx.fillStyle=fill; ctx.fill(p); }
+          if (stroke) { ctx.strokeStyle=stroke; ctx.lineWidth=width; ctx.stroke(p); }
+        } else art.push('<path d="'+d+'" fill="'+fill+'"'+(stroke ? ' stroke="'+stroke+'" stroke-width="'+width+'"' : '')+'/>');
+      }
+      if (ctx) ctx.restore(); else art.push("</g>");
+    }
+    stamp(sprig, -0.1, -12, 205, 1.8);
+    stamp(sprig, 0, 8, 21, 1.8);
+    stamp(sprig, -25, 62, 148, .76);
+    stamp(sprig, 18, -43, -30, .8);
+    stamp(husk, -17, 56, -28, 1.08);
+    stamp(husk, 24, -52, 34, 1.22);
+    for (const [x,y,z] of [[158,34,.87],[-135,28,.47],[41,171,1.12],[-39,191,.72],[-37,-190,1.25],[49,-148,.55],[143,-62,.88],[-161,-54,.5]]) stamp(starburst,x,y,0,z);
+    for (const [x,y] of [[188,48],[123,22],[21,215],[64,-194],[31,-172],[-99,49],[-116,32],[-66,146],[-59,161],[-28,254],[-149,-24],[-178,-38],[110,-42],[38,270]]) stamp(seed,x,y,16,.79);
+    return art.join("");
+  }
   function textureSVG(key) {
     const ink = bgLum() < 140 ? "rgba(255,255,255,0.12)" : "rgba(32,33,36,0.055)";
     const T = {
@@ -1589,6 +1888,7 @@
   // ragged organic edges (blur+contrast goo), coffee-ring rim pooling, paper grain.
   // Three moods: clean press, heavy stamp, dry brush.
   const INK_MOODS = {
+    sharp: {},
     press: { passes: 7,  J: .003, jy: 1,   alpha: .30, goo: .0035, contrast: 12, soften: .0012, cutoff: .45, pool: .55, holes: 0,   gBase: .90, gVar: .10 },
     // stamp + brush keep their character (ragged rims, dry streaks) but stay inside
     // what a decoder tolerates: fewer dropped pixels (holes), tighter wicking (J),
@@ -1608,7 +1908,7 @@
     const hasFilter = typeof mk().getContext("2d").filter === "string";
 
     // no canvas filters (older Safari): skip ink, return crisp modules instead of fuzz
-    if (!hasFilter) {
+    if (!hasFilter || state.inkMood === "sharp") {
       const plain = mk();
       plain.getContext("2d").drawImage(src, 0, 0, s, s);
       return plain;
@@ -1620,7 +1920,7 @@
     if (state.logo) {
       const ms = mk(), mc = ms.getContext("2d");
       mc.drawImage(src, 0, 0, s, s);
-      const lw = s * 0.42, l0 = (s - lw) / 2;
+      const lw = s * (state.logoSize + 2) / 100, l0 = (s - lw) / 2;
       mc.clearRect(l0, l0, lw, lw);
       maskSrc = ms;
     }
@@ -1677,10 +1977,9 @@
     co.putImageData(od, 0, 0);
 
     // 6. keep a center logo crisp — stamp back ONLY the logo's own knockout zone
-    // (logo renders at 40% of the code; 42% stays inside the cleared margin, so
-    // the surrounding modules keep their ink mood)
+    // Include a small buffer around the image.
     if (state.logo) {
-      const lw = s * 0.42, l0 = (s - lw) / 2;
+      const lw = s * (state.logoSize + 2) / 100, l0 = (s - lw) / 2;
       co.clearRect(l0, l0, lw, lw);
       co.drawImage(src, l0, l0, lw, lw, l0, l0, lw, lw);
     }
@@ -1691,15 +1990,13 @@
   // clamps the QR group so cards + caption can never overflow the canvas.
   // Multi-code artboards lay the cards in a row (wide) or a column (tall);
   // x/y keep pointing at the first card for single-minded callers.
-  function sceneLayout(W, H) {
-    const n = 1 + state.extra.length;
+  function sceneLayout(W, H, batch) {
+    const n = batch ? 1 : 1 + state.extra.length;
     const u = Math.min(W, H);
-    const cap = state.caption.trim();
-    const capGap = cap ? u * 0.075 : 0;
+    const cap = (batch ? batch.caption : state.caption).trim();
+    const capGap = cap ? u * (.033 + state.capSize / 1000) : 0;
     const row = W >= H; // orientation follows the artboard
     // qrScale maps 0→1 across the range that actually fits this artboard.
-    // No UI sets it anymore (drag-to-place replaced resize) but shared links
-    // still carry it (hash key `a`), so the mapping must stay honored.
     const t = (state.qrScale - 0.35) / 0.45;
     let qsMax = Math.min(((H - capGap) / 1.2), W / 1.2) * 0.98;
     if (n > 1) { // n cards + 6%-of-card gaps must fit the long axis
@@ -1723,10 +2020,12 @@
       x: row ? gx + i * (cardSize + gap) : gx,
       y: row ? gy : gy + i * (cardSize + gap),
     }));
-    state.qrPos.slice(0, n).forEach((p, i) => {
+    const positions = batch && state.extra.length ? [] : state.qrPos;
+    positions.slice(0, n).forEach((p, i) => {
       if (!p || typeof p.x !== "number" || typeof p.y !== "number") return;
-      const cx = p.x * W;
-      const cy = p.y * H;
+      const half = cardSize / 2;
+      const cx = Math.max(half, Math.min(W - half, p.x * W));
+      const cy = Math.max(half, Math.min(H - half - capGap - u * .008, p.y * H));
       cards[i] = { x: cx - cardSize / 2, y: cy - cardSize / 2 };
     });
     const minY = Math.min(...cards.map((c) => c.y));
@@ -1736,18 +2035,22 @@
 
   // Preview and exports paint the same complete scene inside the artboard.
   // Workspace chrome never takes on the design's background or texture.
-  function drawScene(ctx, W, H, qrImage, paintBg = true, texImg = null, liveFx = false) {
+  function drawScene(ctx, W, H, qrImage, paintBg = true, texImg = null, liveFx = false, batch) {
     if (paintBg) {
       if (state.sceneBg === "solid") {
         ctx.fillStyle = state.bg;
         ctx.fillRect(0, 0, W, H);
       } else {
-        const g = ctx.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, shade(state.bg, 14));
-        g.addColorStop(1, shade(state.bg, -14));
+        const blend = state.sceneBg === "blend";
+        const g = ctx.createLinearGradient(0, 0, blend ? W : 0, H);
+        g.addColorStop(0, blend ? state.bg : shade(state.bg, 14));
+        g.addColorStop(1, blend ? state.gradientEnd : shade(state.bg, -14));
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
       }
+      ctx.save();
+      ctx.globalAlpha = state.textureOpacity / 100;
+      if (state.texture === "orchard") orchard(W,H,ctx);
       if (texImg && texImg.width) {
         const p = ctx.createPattern(texImg, "repeat");
         if (p) {
@@ -1759,11 +2062,12 @@
           ctx.restore();
         }
       }
+      ctx.restore();
     } else {
       ctx.clearRect(0, 0, W, H);
     }
 
-    const { u, qs, pad, cardSize, capGap, cap, cards, gy, groupH } = sceneLayout(W, H);
+    const { u, qs, pad, cardSize, capGap, cap, cards, gy, groupH } = sceneLayout(W, H, batch);
     const imgs = Array.isArray(qrImage) ? qrImage : [qrImage];
 
     const capture = ctx.canvas === canvas; // preview pass → refresh the selection hit rects
@@ -1773,13 +2077,13 @@
       // the one layer per code: a clean rounded square
       ctx.save();
       ctx.fillStyle = cardColor();
-      roundRectPath(ctx, c.x, c.y, cardSize, cardSize, cardSize * 0.16);
+      roundRectPath(ctx, c.x, c.y, cardSize, cardSize, cardSize * state.cardRadius / 100);
       ctx.fill();
       if (state.outlineW > 0) {
         const lw = cardSize * 0.0045 * state.outlineW;
         ctx.strokeStyle = state.outline;
         ctx.lineWidth = lw;
-        roundRectPath(ctx, c.x + lw / 2, c.y + lw / 2, cardSize - lw, cardSize - lw, Math.max(2, cardSize * 0.16 - lw / 2));
+        roundRectPath(ctx, c.x + lw / 2, c.y + lw / 2, cardSize - lw, cardSize - lw, Math.max(0, cardSize * state.cardRadius / 100 - lw / 2));
         ctx.stroke();
       }
       ctx.restore();
@@ -1797,7 +2101,7 @@
       ctx.save();
       ctx.fillStyle = state.capColor;
       ctx.textAlign = "center";
-      let fs = Math.round(u * 0.042);
+      let fs = Math.round(u * state.capSize / 1000);
       const fontFor = (px) => `700 ${px}px "${state.capFont}", Urbanist, 'Open Sans', -apple-system, Arial, sans-serif`;
       ctx.font = fontFor(fs);
       try { ctx.letterSpacing = `${u * 0.008}px`; } catch (e) {}
@@ -1862,7 +2166,7 @@
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     canvas.closest(".preview").style.transform = "none";
-    $("previewFormat").textContent = FORMAT_NAMES[state.format] + " · " + FORMATS[state.format].label;
+    $("previewFormat").textContent = FORMAT_NAMES[state.format] + " · " + FORMATS[state.format].label.split(" · ")[0];
   }
   function applyPageBg() {
     document.documentElement.setAttribute("data-theme", bgLum() < 140 ? "dark" : "light");
@@ -1905,9 +2209,9 @@
       if (sel.i === 0) state.data = state.extra.shift();
       else state.extra.splice(sel.i - 1, 1);
       state.qrPos.splice(sel.i, 1);
-      $("content").value = state.data;
       syncQrBtn();
       sel = null;
+      syncContentFromState();
       syncBarToSelection();
       update(true); // codes changed — re-ink
       return;
@@ -2006,8 +2310,14 @@
     outlineW:{ k: "w", ok: (v) => typeof v === "number" && v >= 0 && v <= 10 },
     margin: { k: "m", ok: (v) => typeof v === "number" && v >= 0 && v <= 10 },
     cornerType: { k: "c", ok: (v) => ["extra-rounded", "dot", "square"].includes(v) },
-    dotType: { k: "y", ok: (v) => ["rounded", "dots", "square"].includes(v) },
-    capFont: { k: "q", ok: (v) => v in FONT_DEFS },
+    dotType: { k: "y", ok: (v) => ["rounded", "dots", "square", "extra-rounded", "classy", "classy-rounded"].includes(v) },
+    eyeType: { k: "h", ok: v => ["auto", "dot", "square"].includes(v) },
+    logoSize: { k: "r", ok: v => Number.isInteger(v) && v >= 10 && v <= 45 },
+    cardRadius: { k: "d", ok: v => Number.isInteger(v) && v >= 0 && v <= 24 },
+    capSize: { k: "k", ok: v => Number.isInteger(v) && v >= 24 && v <= 85 },
+    textureOpacity: { k: "T", ok: v => Number.isInteger(v) && v >= 0 && v <= 100 },
+    gradientEnd: { k: "G", ok: isHex },
+    capFont: { k: "q", ok: (v) => typeof v === "string" && Object.hasOwn(FONT_DEFS, v) },
     qrScale: { k: "a", ok: (v) => typeof v === "number" && v >= 0.35 && v <= 0.8 },
     extra:  { k: "e", ok: (v) => Array.isArray(v) && v.length <= 2 &&
       v.every((s) => typeof s === "string" && s.length <= 2000) },
@@ -2025,19 +2335,20 @@
       typeof it.x === "number" && it.x >= 0 && it.x <= 1 &&
       typeof it.y === "number" && it.y >= 0 && it.y <= 1 &&
       typeof it.s === "number" && it.s >= 0.02 && it.s <= 0.2 &&
-      it.f in FONT_DEFS && isHex(it.c)) },
-    sceneBg:{ k: "s", ok: (v) => v === "gradient" || v === "solid" },
-    format: { k: "z", ok: (v) => v in FORMATS },
-    texture:{ k: "x", ok: (v) => v in TEXTURE_NAMES },
-    inkMood:{ k: "i", ok: (v) => v in INK_MOODS },
+      typeof it.f === "string" && Object.hasOwn(FONT_DEFS, it.f) && isHex(it.c)) },
+    sceneBg:{ k: "s", ok: (v) => ["gradient","solid","blend"].includes(v) },
+    format: { k: "z", ok: (v) => typeof v === "string" && Object.hasOwn(FORMATS, v) },
+    texture:{ k: "x", ok: (v) => typeof v === "string" && Object.hasOwn(TEXTURE_NAMES, v) },
+    inkMood:{ k: "i", ok: (v) => typeof v === "string" && Object.hasOwn(INK_MOODS, v) },
     /* center logo travels only when tiny (emoji/icon renders) ~ big uploads stay on-device */
-    logo:   { k: "l", ok: (v) => typeof v === "string" && v.startsWith("data:image/") && v.length <= 8192 },
+    logo:   { k: "l", ok: (v) => typeof v === "string" && v.length <= 8192 && rasterLogo.test(v) },
   };
+  const rasterLogo = /^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/;
   function isHex(v) { return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v); }
   function encodeDesign() {
     const o = {};
     for (const [field, spec] of Object.entries(SHARE_FIELDS)) {
-      if (field === "logo" && !spec.ok(state[field])) continue; // big or absent logo: session-only
+      if (field === "logo" && !spec.ok(state[field])) continue; // large uploads are saved separately, off the URL
       o[spec.k] = state[field];
     }
     // carry the takeover flags so an autosave restore keeps the user's intent
@@ -2045,9 +2356,12 @@
     return btoa(unescape(encodeURIComponent(JSON.stringify(o))))
       .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
+  function designFields(h) {
+    return JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g, "+").replace(/_/g, "/")))));
+  }
   function decodeDesign(h, fromShareLink = false) {
     try {
-      const o = JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g, "+").replace(/_/g, "/")))));
+      const o = designFields(h);
       for (const [field, spec] of Object.entries(SHARE_FIELDS)) {
         if (spec.k in o && spec.ok(o[spec.k])) state[field] = o[spec.k];
       }
@@ -2057,22 +2371,33 @@
       // a SHARED design's caption is intentional — looks shouldn't stomp it.
       // (an autosave restore keeps whatever the flags say, so dressed looks
       // still swap captions for users who never customized theirs)
-      if (fromShareLink) custom.caption = true;
+      if (fromShareLink) {
+        custom.caption = true;
+        currentLook = LOOKS.find(t => t.tex === state.texture && t.bg === state.bg && t.fg === state.fg)?.name || "";
+      }
       return true;
     } catch (e) { return false; }
   }
-  // keep the address bar clean (`qrdurian.com`) while editing — the full design
-  // no longer lives in the URL on every keystroke. Instead it autosaves to
-  // localStorage, so a refresh restores your work; the shareable link is built
-  // on demand by "Copy design link".
-  let urlTimer = null;
+  // The draft stores the active form too, including incomplete edits. History
+  // keeps large logo strings by reference so every drag doesn't duplicate them.
+  function projectSnapshot() {
+    return {
+      design: encodeDesign(), logo: state.logo?.length > 8192 ? state.logo : undefined,
+      look: currentLook, draft: contentDraft(), type: fileType,
+    };
+  }
+  function hydrateProject(snap) {
+    ++logoUpload;
+    state.logo = snap.logo;
+    decodeDesign(snap.design);
+    currentLook = snap.look;
+    syncThemeUI();
+    paintLogo();
+    $("logoInput").value = "";
+  }
   function syncURL() {
-    histPush(); // every user-intent mutation lands here ~ snapshot before scheduling
-    clearTimeout(urlTimer);
-    urlTimer = setTimeout(() => {
-      try { localStorage.setItem("qrd_autosave", encodeDesign()); } catch (e) {}
-      try { if (typeof updateShareCode === "function") updateShareCode(); } catch (e) {}
-    }, 300);
+    histPush();
+    queueDraft();
   }
 
   // ================= Undo / Redo =================
@@ -2085,8 +2410,9 @@
   let histPos = -1, histLock = false, histControl = null, histTime = 0;
   function histPush() {
     if (histLock) return; // a restore re-fires syncURL ~ don't record it
-    let snap; try { snap = encodeDesign(); } catch (e) { return; }
-    if (histStack[histPos] === snap) return; // coalesce identical states
+    const snap = projectSnapshot(), prev = histStack[histPos];
+    if (prev && prev.design === snap.design && prev.logo === snap.logo && prev.look === snap.look &&
+        JSON.stringify(prev.draft) === JSON.stringify(snap.draft)) return;
     const active = document.activeElement;
     const control = active && /^(INPUT|TEXTAREA)$/.test(active.tagName) ? active.id : null;
     const now = performance.now();
@@ -2109,10 +2435,13 @@
   function histApply(snap) {
     histLock = true;
     try {
-      decodeDesign(snap); // fields + custom flags back into state
+      hydrateProject(snap);
       sel = null; // restored arrays may no longer contain the old selection
       // same re-init path boot uses after decode
       syncContentFromState();
+      if (snap.draft) restoreContentDraft(snap.draft);
+      fontList.querySelectorAll(".fmt-row").forEach(b => b.classList.toggle("active", b.dataset.font === state.capFont));
+      Promise.all([state.capFont, ...state.texts.map(it => it.f)].map(ensureFont)).then(requestPreview);
       $("caption").value = state.caption;
       $("margin").value = state.margin; $("marginVal").textContent = state.margin;
       $("outlineW").value = state.outlineW; $("outlineWVal").textContent = state.outlineW;
@@ -2135,7 +2464,7 @@
       syncSheetUI(); // undo can hop across sheet / non-sheet formats
       syncQrBtn();
       rebuildStickerSprites(); // snapshots carry sticker names only
-      update(true);
+      update(contentReady);
       syncBarToSelection();
     } finally { histLock = false; }
     histButtons();
@@ -2147,7 +2476,7 @@
     const b = $(id); if (b) b.addEventListener("click", fn);
   });
   document.addEventListener("keydown", (e) => {
-    if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+    if (document.querySelector("dialog[open]") || !(e.metaKey || e.ctrlKey) || e.altKey) return;
     const k = (e.key || "").toLowerCase();
     const redo = (k === "z" && e.shiftKey) || k === "y";
     const undo = k === "z" && !e.shiftKey;
@@ -2162,7 +2491,6 @@
   let bootLook = null; // look applied via URL — boot syncs the theme slider to it
   function applyQueryParams() {
     const q = new URLSearchParams(location.search);
-    if (q.get("embed") === "1") document.body.classList.add("embed"); // chrome-less render for iframes
     if (![...q.keys()].length) return false;
     let any = false;
     const hex = (v) => {
@@ -2175,6 +2503,10 @@
     const lookName = (q.get("look") || q.get("theme") || "").toLowerCase();
     const lk = LOOKS.find((t) => t.name === lookName);
     if (lk) { lookState(lk); bootLook = lk.name; any = true; }
+    else if (["data","url","fg","bg","base","caption","texture","ink","corner","dot","format"].some(key => q.has(key))) {
+      lookState(LOOKS.find(t => t.name === "durian"));
+      state.outlineW = 7;
+    }
     set("data", q.get("data") || q.get("url"));
     if (q.get("caption") !== null) { set("caption", q.get("caption")); custom.caption = true; }
     set("fg", hex(q.get("fg")));
@@ -2194,18 +2526,26 @@
     if (q.get("format")) set("format", q.get("format"));
     if (q.get("texture")) set("texture", q.get("texture"));
     if (q.get("ink")) set("inkMood", q.get("ink"));
+    set("eyeType", q.get("eye"));
+    set("gradientEnd", hex(q.get("end")));
+    for (const key of ["cardRadius","logoSize","capSize","textureOpacity","qrScale"]) {
+      const value = q.get(key.toLowerCase());
+      if (value) set(key, Number(value));
+    }
     return any;
   }
 
   // update(): qrChanged = the QR module image itself needs re-rendering
   function update(qrChanged) {
-    if (qrChanged) queueQr();
+    syncAdjustments();
+    if (qrChanged && (contentReady || qrOverflow)) queueQr();
+    if (openPanel === "export") syncExportSettings();
     drawPreview();
     syncURL();
   }
 
   // ================= Wire controls =================
-  // one link per code — paste two URLs and the first one wins
+  // Content and scanner feedback
   let hintTimer = null;
   function flashHint(msg) {
     const h = $("contentHint");
@@ -2214,146 +2554,338 @@
     clearTimeout(hintTimer);
     hintTimer = setTimeout(() => { h.hidden = true; }, 3500);
   }
-  function enforceSingleLink(v) {
-    const urls = v.match(/https?:\/\/\S+/gi);
-    if (urls && urls.length > 1) {
-      flashHint("One link per QR — kept the first.");
-      return urls[0];
-    }
-    return v;
-  }
-  // Content tabs: New link / Existing QR — two journeys, clearly separated
   function setContentTab(name) {
     $("contentPanel").dataset.ctab = name;
-    document.querySelectorAll(".ct-tab").forEach((b) => { b.classList.toggle("active", b.dataset.ctab === name); b.setAttribute("aria-pressed", b.dataset.ctab === name); });
+    document.querySelectorAll(".ct-tab").forEach(b => {
+      b.classList.toggle("active", b.dataset.ctab === name);
+      b.setAttribute("aria-pressed", b.dataset.ctab === name);
+    });
+    if (name === "link") cancelQrImport();
   }
-  document.querySelectorAll(".ct-tab").forEach((b) => {
-    b.addEventListener("click", () => setContentTab(b.dataset.ctab));
-  });
-  $("content").addEventListener("input", (e) => {
-    let v = e.target.value.trim();
-    contentDrafts.link = v;
-    setContentReady(!!v, "Add a website address or text to create your QR.");
-    if (!v) return;
-    const single = enforceSingleLink(v);
-    if (single !== v) { v = single; e.target.value = v; }
-    if (sel && sel.kind === "qr" && sel.i > 0) state.extra[sel.i - 1] = v;
-    else state.data = v;
-    update(true);
-  });
+  document.querySelectorAll(".ct-tab").forEach(b => b.addEventListener("click", () => setContentTab(b.dataset.ctab)));
 
-  // Content type chips: structured forms compose the standard payload into
-  // state.data live — the payload string stays the single source of truth.
-  const TYPE_FORMS = { wifi: "tfWifi", wa: "tfWa", vcard: "tfVcard", event: "tfEvent", pay: "tfPay" };
-  let contentType = "link";
-  const escWifi = (v) => v.replace(/([\\;,:"])/g, "\\$1");
-  const escVc = (v) => v.replace(/([\\;,])/g, "\\$1");
-  const icsStamp = (v) => { const d = v.replace(/[-:]/g, ""); return d.length === 13 ? d + "00" : d; };
-  const contentDrafts = { link: "" };
-  function setContentReady(ready, message = "") {
+  // Each chip writes a standard payload. Only the selected form is kept in
+  // local drafts. Share links and exports always use the actual QR data.
+  const TYPE_FORMS = { link: "rawContentField", wifi: "tfWifi", wa: "tfWa", vcard: "tfVcard", email: "tfEmail",
+    phone: "tfPhone", sms: "tfSms", event: "tfEvent", location: "tfLocation", social: "tfSocial", text: "tfText", pay: "tfPay" };
+  const PROFILE_URLS = {
+    instagram: "https://www.instagram.com/", tiktok: "https://www.tiktok.com/@", youtube: "https://www.youtube.com/@",
+    facebook: "https://www.facebook.com/", linkedin: "https://www.linkedin.com/in/", x: "https://x.com/",
+    telegram: "https://t.me/", threads: "https://www.threads.com/@", github: "https://github.com/"
+  };
+  const MAP_URL = "https://www.google.com/maps/search/?api=1&query=";
+  const formFields = type => [...$(TYPE_FORMS[type]).querySelectorAll("input, textarea, select")];
+  let contentType = "link", linkDraft = "", editingCode = 0;
+
+  function setContentReady(ready, message = "", renderFailure = false) {
     contentReady = ready;
+    qrOverflow = renderFailure;
+    $("qrDetails").hidden = !ready || contentType === "link";
+    if (!ready) $("qrDetails").open = false;
+    $("qrPayload").value = ready ? codes()[editingCode] || "" : "";
+    $("payloadStatus").textContent = "";
     $("contentFeedback").textContent = message;
     $("contentFeedback").hidden = ready;
     $("previewEmpty").hidden = ready;
     canvas.style.visibility = ready ? "visible" : "hidden";
-    ["downloadBtn", "copyImgBtn", "shareBtn", "copyLinkBtn", "generateBtn"].forEach(id => { $(id).disabled = !ready; });
+    $("addQrBtn").disabled = !ready;
+    ["downloadBtn", "copyImgBtn", "shareBtn", "copyLinkBtn", "generateBtn", "codePng", "codeSvg"].forEach(id => { $(id).disabled = !ready; });
     $("exportFeedback").textContent = ready ? "Test the downloaded file on your phone before printing." : message;
-    if (!ready) { ++qrToken; clearTimeout(qrTimer); qrPending = false; $("renderStatus").textContent = "Add your details"; $("scanBadge").classList.remove("show"); $("scanBadge").textContent = ""; }
+    if (!ready) {
+      ++scanToken; ++qrToken;
+      clearTimeout(qrTimer); qrPending = false;
+      $("renderStatus").textContent = renderFailure ? "Check content" : "Add your details";
+      $("previewEmpty").querySelector("strong").textContent = renderFailure ? "Check content" : "Your QR starts here.";
+      $("previewEmpty").querySelector("span").textContent = renderFailure ? message : "Complete the details to see your code.";
+      $("scanBadge").classList.remove("show"); $("scanBadge").textContent = "";
+    }
     updateDestinationSummary();
   }
   function updateDestinationSummary() {
-    const data = (sel?.kind === "qr" ? codes()[sel.i] : state.data) || "";
+    const data = codes()[editingCode] || "";
     let summary = data;
     if (/^WIFI:/i.test(data)) summary = "Wi-Fi connection";
     else if (/^BEGIN:VCARD/i.test(data)) summary = "Contact card";
     else if (/^BEGIN:VEVENT/i.test(data)) summary = "Calendar event";
-    else if (/^https:\/\/wa.me\//i.test(data)) summary = "WhatsApp conversation";
+    else if (/^https:\/\/wa\.me\//i.test(data)) summary = "WhatsApp conversation";
+    else if (/^mailto:/i.test(data)) summary = "Email message";
+    else if (/^sms:/i.test(data)) summary = "Text message";
+    else if (/^tel:/i.test(data)) summary = "Phone call";
+    else if (data.startsWith(MAP_URL)) summary = "Google Maps location";
     else if (/^000201/.test(data)) summary = "Payment QR · original encoded content";
-    else if (/^https?:/.test(data)) { try { const u = new URL(data); summary = u.host + (u.pathname === "/" ? "" : u.pathname); } catch {} }
+    else if (/^https?:/i.test(data)) { try { const u = new URL(data); summary = u.host + (u.pathname === "/" ? "" : u.pathname); } catch {} }
     $("destinationSummary").textContent = contentReady ? summary : "Waiting for content";
   }
   function showContentType(name) {
     contentType = name;
-    document.querySelectorAll("#typeChips .type-chip").forEach(b => { b.classList.toggle("active", b.dataset.type === name); b.setAttribute("aria-pressed", b.dataset.type === name); });
+    document.querySelectorAll("#typeChips .type-chip").forEach(b => {
+      b.classList.toggle("active", b.dataset.type === name);
+      b.setAttribute("aria-pressed", b.dataset.type === name);
+    });
     Object.entries(TYPE_FORMS).forEach(([k, id]) => { $(id).hidden = k !== name; });
-    $("rawContentField").hidden = name !== "link";
+    $("qrDetails").open = false;
+    $("contentHint").hidden = true;
   }
-  function syncContentFromState() {
-    showContentType("link");
-    const data = (sel?.kind === "qr" ? codes()[sel.i] : state.data) || "";
-    contentDrafts.link = data; $("content").value = data;
-    // Restore forms for the payloads this editor can represent without dropping fields.
-    // Unknown/imported formats remain visible as raw content rather than being rewritten.
-    const unescapeField = value => value.replace(/\\(.)/g, "$1");
-    if (/^WIFI:T:(WPA|nopass);/.test(data) && !/;H:/.test(data)) {
-      const ssid = data.match(/;S:((?:\\.|[^;])*)/), password = data.match(/;P:((?:\\.|[^;])*)/);
-      if (ssid) {
-        $("tfWifiSsid").value = unescapeField(ssid[1]);
-        $("tfWifiPass").value = password ? unescapeField(password[1]) : "";
-        showContentType("wifi");
-      }
-    } else if (/^https:\/\/wa\.me\/\d{8,15}(?:\?text=[^#]*)?$/.test(data)) {
-      const url = new URL(data);
-      $("tfWaPhone").value = url.pathname.slice(1); $("tfWaMsg").value = url.searchParams.get("text") || "";
-      showContentType("wa");
+
+  const campaign = $("campaign"), tagInputs = [...campaign.querySelectorAll("input")];
+  function websiteLink() {
+    try {
+      const url = new URL($("content").value);
+      if (url.protocol === "http:" || url.protocol === "https:") return url;
+    } catch {}
+  }
+  function campaignPreview() {
+    const url = websiteLink();
+    if (!url) return;
+    for (const input of tagInputs) {
+      const value = input.value.trim();
+      if (value) url.searchParams.set(input.name, value);
+      else url.searchParams.delete(input.name);
     }
-    setContentReady(!!data);
+    const tooLong = url.href.length > 2000;
+    $("campaignResult").textContent = tooLong ? "Shorten the link or tags to fit 2,000 characters." : url.href;
+    $("campaignApply").disabled = tooLong;
+    return tooLong ? null : url.href;
   }
-  function setContentType(name) {
-    if (contentType === "link") contentDrafts.link = $("content").value;
-    showContentType(name);
-    if (name === "link") {
-      $("content").value = contentDrafts.link;
-      $("content").dispatchEvent(new Event("input", { bubbles: true }));
-    } else composeType();
+  $("campaignBtn").onclick = () => {
+    const url = websiteLink();
+    if (!url) {
+      flashHint("Enter a website link starting with https:// or http:// to add campaign tags.");
+      $("content").focus();
+      return;
+    }
+    for (const input of tagInputs) input.value = url.searchParams.get(input.name) || "";
+    campaignPreview();
+    campaign.showModal();
+    tagInputs[0].focus();
+  };
+  campaign.oninput = campaignPreview;
+  $("campaignClear").onclick = () => { tagInputs.forEach(el => el.value = ""); campaignPreview(); };
+  $("campaignClose").onclick = () => campaign.close();
+  $("campaignForm").onsubmit = e => {
+    e.preventDefault();
+    const url = campaignPreview();
+    if (!url) return;
+    campaign.close();
+    $("content").value = url;
+    composeType();
+  };
+
+  const escWifi = v => v.replace(/([\\;,:"])/g, "\\$1");
+  const escVc = v => v.replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n");
+  const icsStamp = v => v.replace(/[-:]/g, "").padEnd(15, "0");
+  const plainPhone = v => v.replace(/[\s().-]/g, "");
+  const phoneOk = v => /^\+?\d{5,15}$/.test(plainPhone(v));
+  function formPayload() {
+    const val = id => $(id).value.trim();
+    const phoneHint = "Enter a phone number with 5 to 15 digits.";
+    const encode = encodeURIComponent;
+    if (contentType === "link" || contentType === "text") {
+      const data = contentType === "link" ? $("content").value : $("tfTextBody").value;
+      return data.trim() ? { data } : { error: "Enter a website address or some text." };
+    }
+    if (contentType === "wifi") {
+      const ssid = $("tfWifiSsid").value, pass = $("tfWifiPass").value;
+      if (!ssid.trim()) return { error: "Enter the network name." };
+      const security = pass ? val("tfWifiSecurity") : "nopass";
+      return { data: "WIFI:T:" + security + ";S:" + escWifi(ssid) + ";" + (pass ? "P:" + escWifi(pass) + ";" : "") + (val("tfWifiHidden") ? "H:true;" : "") + ";" };
+    }
+    if (contentType === "wa") {
+      const number = plainPhone(val("tfWaPhone")).replace(/^\+/, ""), msg = val("tfWaMsg");
+      if (!/^[1-9]\d{7,14}$/.test(number)) return { error: "Enter a WhatsApp number with its country code." };
+      return { data: "https://wa.me/" + number + (msg ? "?text=" + encode(msg) : "") };
+    }
+    if (contentType === "phone" || contentType === "sms") {
+      const sms = contentType === "sms";
+      const number = plainPhone(val(sms ? "tfSmsNumber" : "tfPhoneNumber"));
+      if (!phoneOk(number)) return { error: phoneHint };
+      const msg = val("tfSmsBody");
+      return { data: sms ? "sms:" + number + (msg ? "?body=" + encode(msg) : "") : "tel:" + number };
+    }
+    if (contentType === "email") {
+      const to = val("tfEmailTo"), subject = val("tfEmailSubject"), msg = val("tfEmailBody");
+      if (!to || !$("tfEmailTo").validity.valid) return { error: "Enter a valid recipient email address." };
+      const params = [];
+      if (subject) params.push("subject=" + encode(subject));
+      if (msg) params.push("body=" + encode(msg.replace(/\n/g, "\r\n")));
+      return { data: "mailto:" + encode(to).replace("%40", "@").replace(/%2B/g, "+") + (params.length ? "?" + params.join("&") : "") };
+    }
+    if (contentType === "vcard") {
+      const name = val("tfVcName"), tel = val("tfVcTel"), email = val("tfVcEmail");
+      const org = val("tfVcOrg"), role = val("tfVcRole"), url = val("tfVcUrl");
+      if (!name && !tel && !email) return { error: "Enter a name, phone number or email." };
+      if (tel && !phoneOk(tel)) return { error: phoneHint };
+      if (email && !$("tfVcEmail").validity.valid) return { error: "Check the contact email address." };
+      if (url && (!/^https?:\/\//i.test(url) || !$("tfVcUrl").validity.valid)) return { error: "Use a website address starting with https:// or http://." };
+      const lines = ["BEGIN:VCARD", "VERSION:3.0", "N:" + escVc(name) + ";;;;", "FN:" + escVc(name)];
+      if (tel) lines.push("TEL:" + escVc(tel));
+      if (email) lines.push("EMAIL:" + escVc(email));
+      if (org) lines.push("ORG:" + escVc(org));
+      if (role) lines.push("TITLE:" + escVc(role));
+      if (url) lines.push("URL:" + url);
+      lines.push("END:VCARD");
+      return { data: lines.join("\n") };
+    }
+    if (contentType === "event") {
+      const title = val("tfEvTitle"), start = val("tfEvStart"), end = val("tfEvEnd"), loc = val("tfEvLoc"), notes = val("tfEvNotes");
+      if (!title || !start) return { error: "Add an event title and start time." };
+      if (end && end <= start) return { error: "The end time must be after the start." };
+      const lines = ["BEGIN:VEVENT", "SUMMARY:" + escVc(title), "DTSTART:" + icsStamp(start)];
+      if (end) lines.push("DTEND:" + icsStamp(end));
+      if (loc) lines.push("LOCATION:" + escVc(loc));
+      if (notes) lines.push("DESCRIPTION:" + escVc(notes));
+      lines.push("END:VEVENT");
+      return { data: lines.join("\n") };
+    }
+    if (contentType === "location") {
+      const place = val("tfPlace"), lat = val("tfLat"), lng = val("tfLng");
+      const coordinate = (v, max) => /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(v) && Math.abs(Number(v)) <= max;
+      if (place && (lat || lng)) return { error: "Use either a place name or coordinates." };
+      if (!place && !lat && !lng) return { error: "Enter a place, address or coordinates." };
+      if (!place && (!coordinate(lat, 90) || !coordinate(lng, 180))) return { error: "Use a latitude from −90 to 90 and longitude from −180 to 180." };
+      return { data: MAP_URL + encode(place || lat + "," + lng) };
+    }
+    if (contentType === "social") {
+      const handle = val("tfHandle").replace(/^@/, "");
+      if (!/^[\p{L}\p{N}_.-]+$/u.test(handle) || handle === "." || handle === "..") return { error: "Enter a username without the profile URL." };
+      return { data: PROFILE_URLS[val("tfPlatform")] + encode(handle) };
+    }
+    return { error: "Import your payment QR to continue." };
+  }
+  function checkedPayload() {
+    try {
+      const result = formPayload();
+      if (result.data?.length > 2000) return { error: "Shorten your content to fit the 2,000 character limit." };
+      return result;
+    } catch { return { error: "Check for incomplete characters in the text." }; }
   }
   function composeType() {
-    let out = null;
-    if (contentType === "wifi") {
-      const s = $("tfWifiSsid").value.trim(), p = $("tfWifiPass").value;
-      if (s) out = "WIFI:T:" + (p ? "WPA" : "nopass") + ";S:" + escWifi(s) + ";" + (p ? "P:" + escWifi(p) + ";" : "") + ";";
-    } else if (contentType === "wa") {
-      const d = $("tfWaPhone").value.replace(/\D/g, ""), m = $("tfWaMsg").value.trim();
-      if (/^\d{8,15}$/.test(d)) out = "https://wa.me/" + d + (m ? "?text=" + encodeURIComponent(m) : "");
-    } else if (contentType === "vcard") {
-      const n = $("tfVcName").value.trim(), tel = $("tfVcTel").value.trim(),
-        em = $("tfVcEmail").value.trim(), org = $("tfVcOrg").value.trim(), url = $("tfVcUrl").value.trim();
-      if (n || tel || em) {
-        const L = ["BEGIN:VCARD", "VERSION:3.0", "N:" + escVc(n) + ";;;;", "FN:" + escVc(n)];
-        if (tel) L.push("TEL:" + escVc(tel));
-        if (em) L.push("EMAIL:" + escVc(em));
-        if (org) L.push("ORG:" + escVc(org));
-        if (url) L.push("URL:" + url);
-        L.push("END:VCARD");
-        out = L.join("\n");
-      }
-    } else if (contentType === "event") {
-      const t = $("tfEvTitle").value.trim(), s = $("tfEvStart").value, e = $("tfEvEnd").value, loc = $("tfEvLoc").value.trim();
-      if (t && s && (!e || e >= s)) {
-        const L = ["BEGIN:VEVENT", "SUMMARY:" + escVc(t), "DTSTART:" + icsStamp(s)];
-        if (e) L.push("DTEND:" + icsStamp(e));
-        if (loc) L.push("LOCATION:" + escVc(loc));
-        L.push("END:VEVENT");
-        out = L.join("\n");
-      }
+    const { data, error } = checkedPayload();
+    if (contentType === "link") linkDraft = $("content").value;
+    if (error) {
+      setContentReady(false, error);
+      syncURL(); // preserve an unfinished local draft without changing the last valid QR
+      return;
     }
-    const hints = { wifi: "Enter the network name to create your Wi-Fi QR.", wa: "Enter a phone number with its country code.", vcard: "Add a name, phone number or email.", event: "Add an event title and start time.", pay: "Upload your existing payment QR to restyle it." };
-    setContentReady(out !== null, hints[contentType] || "Complete your details.");
-    if (out === null) return;
-    $("content").value = out;
-    if (sel && sel.kind === "qr" && sel.i > 0) state.extra[sel.i - 1] = out;
-    else state.data = out;
+    if (contentType !== "link") $("content").value = data;
+    if (editingCode) state.extra[editingCode - 1] = data;
+    else state.data = data;
+    setContentReady(true);
     update(true);
   }
-  document.querySelectorAll("#typeChips .type-chip").forEach((b) =>
-    b.addEventListener("click", () => setContentType(b.dataset.type)));
-  document.querySelectorAll(".type-form input").forEach((el) => el.addEventListener("input", composeType));
-  // Pay Here (Malaysia): the bank app already makes the QR — we make it pretty.
-  $("payGoBtn").addEventListener("click", () => {
-    const pay = LOOKS.find((l) => l.name === "pay");
-    if (pay) applyLook(pay);
-    setContentTab("existing");
+  function setContentType(name) {
+    if (name === contentType) return;
+    if (contentType === "link") linkDraft = $("content").value;
+    showContentType(name);
+    if (name === "link") $("content").value = linkDraft;
+    composeType();
+    const form = $(TYPE_FORMS[name]);
+    if (!isStudio()) $("controlsCard").scrollTop = 0;
+    else if (form.getBoundingClientRect().top > innerHeight - 80) form.scrollIntoView({ block: "start" });
+  }
+  document.querySelectorAll("#typeChips .type-chip").forEach(b => b.addEventListener("click", () => setContentType(b.dataset.type)));
+  Object.keys(TYPE_FORMS).forEach(type => formFields(type).forEach(el => el.addEventListener("input", composeType)));
+  $("payGoBtn").addEventListener("click", () => setContentTab("existing"));
+  $("copyPayload").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(codes()[editingCode]);
+      $("payloadStatus").textContent = "Copied";
+    } catch {
+      $("qrPayload").select();
+      $("payloadStatus").textContent = "Selected for manual copy";
+    }
   });
+
+  // Imported and shared data only becomes a form when composing it again
+  // gives the exact original. Preserve unfamiliar parameters and line endings.
+  function readPayload(data) {
+    const wifi = data.match(/^WIFI:T:(WPA|WEP|nopass);S:((?:\\.|[^;\\])*)[;](?:P:((?:\\.|[^;\\])*);)?(H:true;)?;$/);
+    if (wifi) {
+      const unescape = s => s.replace(/\\(.)/g, "$1");
+      return ["wifi", { tfWifiSsid: unescape(wifi[2]), tfWifiPass: unescape(wifi[3] || ""), tfWifiSecurity: wifi[1] === "WEP" ? "WEP" : "WPA", tfWifiHidden: wifi[4] ? "true" : "" }];
+    }
+    if (/^BEGIN:(VCARD|VEVENT)\n/.test(data)) {
+      const fields = Object.fromEntries(data.split("\n").map(line => {
+        const i = line.indexOf(":");
+        return [line.slice(0, i), line.slice(i + 1).replace(/\\(.)/g, (_, c) => c === "n" ? "\n" : c)];
+      }));
+      const time = v => (v || "").replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})$/, "$1-$2-$3T$4:$5:$6");
+      if (data.startsWith("BEGIN:VEVENT")) return ["event", { tfEvTitle: fields.SUMMARY, tfEvStart: time(fields.DTSTART), tfEvEnd: time(fields.DTEND), tfEvLoc: fields.LOCATION, tfEvNotes: fields.DESCRIPTION }];
+      return ["vcard", { tfVcName: fields.FN, tfVcTel: fields.TEL, tfVcEmail: fields.EMAIL, tfVcOrg: fields.ORG, tfVcRole: fields.TITLE, tfVcUrl: data.match(/^URL:(.*)$/m)?.[1] }];
+    }
+    if (data.startsWith("tel:")) return ["phone", { tfPhoneNumber: data.slice(4) }];
+    if (data.startsWith("sms:") || data.startsWith("mailto:") || data.startsWith("https://wa.me/")) {
+      const url = new URL(data), param = key => url.searchParams.get(key);
+      if (url.protocol === "mailto:") return ["email", { tfEmailTo: decodeURIComponent(url.pathname), tfEmailSubject: param("subject"), tfEmailBody: param("body") }];
+      if (url.protocol === "sms:") return ["sms", { tfSmsNumber: url.pathname, tfSmsBody: param("body") }];
+      return ["wa", { tfWaPhone: url.pathname.slice(1), tfWaMsg: param("text") }];
+    }
+    if (data.startsWith(MAP_URL)) {
+      const query = decodeURIComponent(data.slice(MAP_URL.length));
+      const coords = query.match(/^([+\d.-]+),([+\d.-]+)$/);
+      return ["location", coords ? { tfLat: coords[1], tfLng: coords[2] } : { tfPlace: query }];
+    }
+    for (const [platform, prefix] of Object.entries(PROFILE_URLS)) {
+      if (data.startsWith(prefix)) return ["social", { tfPlatform: platform, tfHandle: decodeURIComponent(data.slice(prefix.length)) }];
+    }
+    return ["link", { content: data }];
+  }
+  function contentDraft() {
+    return { type: contentType, index: editingCode, fields: Object.fromEntries(formFields(contentType).map(el => [el.id, el.value])) };
+  }
+  function restoreContentDraft(draft) {
+    if (!draft || typeof draft.type !== "string" || !Object.hasOwn(TYPE_FORMS, draft.type) ||
+        !Number.isInteger(draft.index) || !codes()[draft.index] || !draft.fields) return;
+    const fields = formFields(draft.type);
+    if (!fields.every(el => {
+      const v = draft.fields[el.id];
+      return typeof v === "string" && v.length <= 100000 && (!el.options || [...el.options].some(option => option.value === v));
+    })) return;
+    if (draft.index) sel = { kind: "qr", i: draft.index };
+    syncContentFromState();
+    fields.forEach(el => { el.value = draft.fields[el.id]; });
+    showContentType(draft.type);
+    const { data, error } = checkedPayload();
+    if (data && data !== codes()[editingCode]) { syncContentFromState(); return; }
+    if (contentType === "link") linkDraft = $("content").value;
+    setContentReady(!error, error);
+  }
+  function syncContentFromState() {
+    cancelQrImport();
+    editingCode = sel?.kind === "qr" ? sel.i : 0;
+    const data = codes()[editingCode] || "";
+    Object.keys(TYPE_FORMS).forEach(type => formFields(type).forEach(el => { el.value = el.options ? el.options[0].value : ""; }));
+    $("content").value = data;
+    showContentType("link");
+    try {
+      const [type, fields] = readPayload(data);
+      if (type !== "link") {
+        formFields(type).forEach(el => { el.value = fields[el.id] ?? el.value; });
+        showContentType(type);
+        if (checkedPayload().data !== data) showContentType("link");
+      }
+    } catch { showContentType("link"); }
+    linkDraft = contentType === "link" ? data : "";
+    setContentReady(!!data);
+    const tabs = $("codeTabs");
+    tabs.hidden = codes().length < 2;
+    tabs.replaceChildren();
+    if (!tabs.hidden) codes().forEach((_, i) => {
+      const tab = document.createElement("button");
+      tab.className = "mini-btn";
+      tab.textContent = "QR " + (i + 1);
+      tab.setAttribute("aria-pressed", i === editingCode);
+      tab.addEventListener("click", () => {
+        if (editingCode === i) return;
+        sel = { kind: "qr", i };
+        syncContentFromState();
+        syncBarToSelection();
+        drawPreview();
+        $("codeTabs").children[i].focus();
+      });
+      tabs.appendChild(tab);
+    });
+  }
 
   // beautify an existing QR: photo/screenshot in → content out, restyled here.
   // jsQR loads lazily — nobody pays for the decoder until they use it.
@@ -2362,9 +2894,7 @@
     if (window.jsQR) return Promise.resolve();
     if (!jsQRLoad) jsQRLoad = new Promise((res, rej) => {
       const s = document.createElement("script");
-      s.src = "https://unpkg.com/jsqr@1.4.0/dist/jsQR.js";
-      s.integrity = "sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx";
-      s.crossOrigin = "anonymous";
+      s.src = "vendor/jsQR.js";
       s.onload = res;
       s.onerror = () => { jsQRLoad = null; rej(new Error("jsQR failed to load")); };
       document.head.appendChild(s);
@@ -2374,7 +2904,7 @@
 
   // ============ Scan check: does the ACTUAL rendered artwork decode? ============
   // Renders the current scene offscreen (real format, real texture, real ink)
-  // and runs jsQR over code #1's card. Armed lazily — first interaction or
+  // and runs jsQR over every card. Armed lazily — first interaction or
   // first idle — so nobody pays the decoder download on landing.
   let scanTimer = null, scanToken = 0, scanArmed = false, scanBusy = false, scanAgain = false;
   function armScanCheck() {
@@ -2397,7 +2927,7 @@
     try {
       await loadJsQR();
       if (t !== scanToken || !qrImgs[0]) return;
-      // small enough to decode fast, large enough that code #1 stays readable
+      // Keep every QR legible while limiting the cost of decoding on phones.
       const fmt = designDims(); // sheet formats: judge the design cell, not the page
       const k = Math.min(1, Math.max(512 / Math.max(fmt.w, fmt.h), 240 / sceneLayout(fmt.w, fmt.h).qs));
       const W = Math.max(1, Math.round(fmt.w * k));
@@ -2408,24 +2938,27 @@
       const texImg = state.texture !== "none" ? textureTileCanvas(state.texture) : null;
       drawScene(cx, W, H, qrImgs, true, texImg);
       if (t !== scanToken) return;
-      // judge code #1 only: crop its card (pad = quiet zone) plus breathing room
       const L = sceneLayout(W, H);
-      const m = Math.round(L.cardSize * 0.08) + 4;
-      const rx = Math.max(0, Math.round(L.cards[0].x) - m);
-      const ry = Math.max(0, Math.round(L.cards[0].y) - m);
-      const rw = Math.min(W - rx, Math.round(L.cardSize) + 2 * m);
-      const rh = Math.min(H - ry, Math.round(L.cardSize) + 2 * m);
-      let hit = null;
-      if (rw > 8 && rh > 8) {
-        const d = cx.getImageData(rx, ry, rw, rh);
-        hit = jsQR(d.data, d.width, d.height);
-      }
-      if (!hit && codes().length === 1) { // crop missed? give the full scene one shot
-        const d = cx.getImageData(0, 0, W, H);
-        hit = jsQR(d.data, d.width, d.height);
-      }
-      if (t !== scanToken) return;
-      setScanBadge(!!hit && hit.data === codes()[0], codes().length > 1);
+      const results = L.cards.map(({x,y}, i) => {
+        // Even identical payloads must occupy separate, readable areas.
+        if (L.cards.some((p,j) => i !== j && Math.abs(x - p.x) < L.cardSize && Math.abs(y - p.y) < L.cardSize)) return false;
+        const rx = Math.round(x), ry = Math.round(y), side = Math.round(L.cardSize);
+        const crop = cx.getImageData(rx, ry, side, side);
+        if (jsQR(crop.data, side, side)?.data === codes()[i]) return true;
+        if (L.cards.length === 1) {
+          const full = cx.getImageData(0, 0, W, H);
+          if (jsQR(full.data, W, H)?.data === codes()[i]) return true;
+        }
+        // Dense codes may need more than the small preview resolution.
+        const detail = document.createElement("canvas");
+        detail.width = detail.height = 672;
+        const dc = detail.getContext("2d");
+        const scale = 672 / L.cardSize;
+        dc.setTransform(scale,0,0,scale,-x * scale,-y * scale);
+        drawScene(dc, W, H, qrImgs, true, texImg);
+        return jsQR(dc.getImageData(0,0,672,672).data,672,672)?.data === codes()[i];
+      });
+      if (t === scanToken) setScanBadge(results);
     } catch (e) {
       if (t === scanToken) { $("scanBadge").classList.remove("show"); $("scanBadge").textContent = ""; $("renderStatus").textContent = "Ready · scan check unavailable"; }
     } finally {
@@ -2433,68 +2966,169 @@
       if (scanAgain) { scanAgain = false; scheduleScanCheck(); }
     }
   }
-  function setScanBadge(ok, multi) {
+  function setScanBadge(results) {
     const b = $("scanBadge");
-    b.textContent = ok ? (multi ? "✓ Code 1 scans" : "✓ Scans") : "⚠ May not scan ~ raise contrast";
-    $("renderStatus").textContent = ok ? "Ready to export" : "Check contrast before exporting";
-    b.title = "Software scan check of the rendered design. Test the downloaded file on your phone before printing.";
+    const ok = results.every(Boolean);
+    const failed = results.map((pass,i) => pass ? null : i+1).filter(Boolean).join(", ");
+    b.textContent = ok ? (results.length > 1 ? "✓ Scans · " + results.length + "/" + results.length : "✓ Scans") :
+      (results.length > 1 ? "Check QR " + failed : "May not scan");
+    $("renderStatus").textContent = ok ? "Ready to export" : "Check your QR";
     b.classList.toggle("warn", !ok);
     b.classList.add("show");
+    $("scanReport").textContent = ok ?
+      "The preview decoded correctly. Test the downloaded file on your phone before printing." :
+      "QR " + failed + " could not be read. Check for overlapping items, use darker ink or reduce your logo size.";
+    $("scanList").replaceChildren(...results.map((pass, i) => {
+      const item = document.createElement("li");
+      item.textContent = "QR " + (i+1) + " · " + new TextEncoder().encode(codes()[i]).length + " bytes · " +
+        (pass ? "Content matches" : "Check design");
+      return item;
+    }));
+    $("scanFix").hidden = ok;
   }
+  $("scanBadge").onclick = () => $("scanDialog").showModal();
+  $("scanFix").onclick = () => {
+    state.base = "#ffffff"; state.fg = "#101113"; state.dotType = state.cornerType = "square";
+    state.eyeType = "auto"; state.margin = 6; state.logoSize = 16; state.inkMood = "sharp";
+    state.qrPos = []; sel = null;
+    $("margin").value = $("marginVal").textContent = state.margin;
+    syncChips(); syncThemeUI(""); $("scanDialog").close();
+    update(true);
+  };
   ["pointerdown", "keydown"].forEach((ev) =>
     window.addEventListener(ev, armScanCheck, { once: true, capture: true, passive: true }));
   if (window.requestIdleCallback) requestIdleCallback(armScanCheck, { timeout: 4000 });
   else setTimeout(armScanCheck, 2500);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) scheduleScanCheck(); });
 
-  let beautifyTimer = null;
-  function beautifyStatus(msg) {
-    const h = $("beautifyStatus");
-    h.textContent = msg;
-    h.hidden = false;
-    clearTimeout(beautifyTimer);
-    beautifyTimer = setTimeout(() => { h.hidden = true; }, 4000);
+  // Image, paste, drop and camera share a decoder. Never navigate a scan.
+  const camera = $("qrCamera"), video = $("scanVideo");
+  document.body.appendChild(camera);
+  let importId = 0, scanFrame;
+  function cancelQrImport() {
+    ++importId;
+    clearTimeout(scanFrame);
+    if (camera.open) camera.close();
+    video.srcObject?.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
+    $("beautifyBtn").disabled = false;
+    $("beautifyStatus").hidden = true;
+    $("beautifyStatus").textContent = "";
   }
-  $("beautifyBtn").addEventListener("click", () => $("qrUpload").click());
-  $("qrUpload").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    e.target.value = "";
+  function beautifyStatus(message) {
+    $("beautifyStatus").textContent = message;
+    $("beautifyStatus").hidden = false;
+  }
+  function decodeImage(source, target) {
+    const w = source.videoWidth || source.naturalWidth, h = source.videoHeight || source.naturalHeight;
+    if (!w || !h) return;
+    const k = Math.min(1, target / Math.max(w, h));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * k));
+    c.height = Math.max(1, Math.round(h * k));
+    const context = c.getContext("2d");
+    context.fillStyle = "#ffffff"; // transparent exported codes need a light backing
+    context.fillRect(0, 0, c.width, c.height);
+    context.drawImage(source, 0, 0, c.width, c.height);
+    const pixels = context.getImageData(0, 0, c.width, c.height);
+    return jsQR(pixels.data, c.width, c.height)?.data;
+  }
+  function acceptScan(data) {
+    cancelQrImport();
+    if (data.length > 2000) return beautifyStatus("This QR exceeds the editor’s 2,000 character limit.");
+    const pay = contentType === "pay" && LOOKS.find(t => t.name === "pay");
+    if (editingCode) state.extra[editingCode - 1] = data;
+    else state.data = data;
+    sel = editingCode ? {kind:"qr",i:editingCode} : null;
+    syncContentFromState();
+    setContentTab("link");
+    if (pay) applyLook(pay);
+    else update(true);
+    animateGenerate(900);
+    $("qrDetails").hidden = false;
+    flashHint("QR imported. Check the content before sharing.");
+    if (!isStudio()) $("controlsCard").scrollTop = 0;
+    else $(TYPE_FORMS[contentType]).scrollIntoView({ block: "nearest" });
+  }
+  async function importQrImage(file) {
     if (!file) return;
+    cancelQrImport();
+    const id = importId;
+    const url = URL.createObjectURL(file);
+    $("beautifyBtn").disabled = true;
     beautifyStatus("Reading your QR…");
     try {
-      await loadJsQR();
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
-      let found = null;
-      for (const target of [800, 1200, 400]) { // photos are huge, screenshots tiny — try a few scales
-        const k = Math.min(1, target / Math.max(img.width, img.height));
-        const c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(img.width * k));
-        c.height = Math.max(1, Math.round(img.height * k));
-        const x = c.getContext("2d");
-        x.drawImage(img, 0, 0, c.width, c.height);
-        const d = x.getImageData(0, 0, c.width, c.height);
-        found = jsQR(d.data, d.width, d.height);
-        if (found && found.data) break;
+      const image = new Image();
+      image.src = url;
+      await Promise.all([image.decode(), loadJsQR()]);
+      if (id !== importId) return;
+      for (const size of [800, 1200, 400]) {
+        const data = decodeImage(image, size);
+        if (data) return acceptScan(data);
       }
+      beautifyStatus("No QR found. Try a clearer photo or crop closer to the code.");
+    } catch {
+      if (id === importId) beautifyStatus("Couldn’t read the image. Try a PNG or JPG.");
+    } finally {
       URL.revokeObjectURL(url);
-      if (found && found.data) {
-        // Imported payloads must survive byte-for-byte, including payment codes.
-        if (sel?.kind === "qr" && sel.i > 0) state.extra[sel.i - 1] = found.data;
-        else state.data = found.data;
-        syncContentFromState();
-        update(true);
-        animateGenerate(900);
-        setContentTab("link"); // show what we read, right in the link field
-        flashHint("Got it — your code, beautified ✨");
-      } else {
-        beautifyStatus("Couldn't find a QR in that image — try a clearer shot.");
+      if (id === importId) $("beautifyBtn").disabled = false;
+    }
+  }
+  $("beautifyBtn").addEventListener("click", () => $("qrUpload").click());
+  $("qrUpload").addEventListener("change", e => {
+    importQrImage(e.target.files[0]);
+    e.target.value = "";
+  });
+  $("beautifyBtn").addEventListener("dragover", e => { e.preventDefault(); e.currentTarget.classList.add("dragging"); });
+  $("beautifyBtn").addEventListener("dragleave", e => e.currentTarget.classList.remove("dragging"));
+  $("beautifyBtn").addEventListener("drop", e => {
+    e.preventDefault();
+    e.currentTarget.classList.remove("dragging");
+    importQrImage(e.dataTransfer.files[0]);
+  });
+  document.addEventListener("paste", e => {
+    if (!$("beautifyBtn").getClientRects().length || document.querySelector("dialog[open]") ||
+        document.body.dataset.section !== "content" || (!isStudio() && openPanel !== "content")) return;
+    const file = [...e.clipboardData.files].find(file => file.type.startsWith("image/"));
+    if (file) { e.preventDefault(); importQrImage(file); }
+  });
+  $("cameraBtn").addEventListener("click", async () => {
+    cancelQrImport();
+    if (!navigator.mediaDevices?.getUserMedia) return beautifyStatus("Camera unavailable. Use HTTPS or choose an image instead.");
+    const id = importId;
+    camera.showModal();
+    $("cameraStatus").textContent = "Waiting for camera permission…";
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      if (id !== importId || !camera.open) { stream.getTracks().forEach(t => t.stop()); return; }
+      video.srcObject = stream;
+      await Promise.all([video.play(), loadJsQR()]);
+      if (id !== importId || !camera.open) return;
+      $("cameraStatus").textContent = "Keep the whole QR code inside the frame.";
+      function readFrame() {
+        if (id !== importId || !camera.open) return;
+        try {
+          const data = decodeImage(video, 760);
+          if (data) return acceptScan(data);
+          scanFrame = setTimeout(readFrame, 200);
+        } catch {
+          cancelQrImport();
+          beautifyStatus("Scanning stopped. Try again or choose an image.");
+        }
       }
-    } catch (err) {
-      beautifyStatus("Couldn't read that image.");
+      readFrame();
+    } catch {
+      if (id !== importId) return;
+      cancelQrImport();
+      beautifyStatus("Camera unavailable. Check camera access or choose an image.");
     }
   });
+  $("stopScan").addEventListener("click", cancelQrImport);
+  camera.addEventListener("cancel", cancelQrImport);
+  camera.addEventListener("keydown", e => e.stopPropagation());
+  window.addEventListener("pagehide", cancelQrImport);
+  document.addEventListener("visibilitychange", () => { if (document.hidden && camera.open) cancelQrImport(); });
+
   // up to three codes on one artboard — same design, different destinations
   function syncQrBtn() {
     $("addQrBtn").hidden = codes().length >= 3;
@@ -2509,20 +3143,6 @@
     syncQrBtn();
     update(true);
   });
-  // rotating placeholder — shows the range without a tutorial
-  const PLACEHOLDERS = [
-    "https://your-link.com",
-    "wa.me/60123456789",
-    "WIFI:T:WPA;S:MyCafe;P:password;;",
-    "your@email.com",
-    "any text at all…",
-  ];
-  let phIdx = 0;
-  setInterval(() => {
-    if (document.activeElement === $("content")) return;
-    phIdx = (phIdx + 1) % PLACEHOLDERS.length;
-    $("content").placeholder = PLACEHOLDERS[phIdx];
-  }, 2600);
 
   function hookPresets(containerId, dataKey, stateKey, qrChanged) {
     const box = $(containerId);
@@ -2535,6 +3155,25 @@
       });
     });
   }
+  // Shape tiles are samples, so the visual distinction survives translation.
+  for (const [shape, label, path] of [
+    ["rounded","Rounded","M4 2h7v7H2V4a2 2 0 0 1 2-2ZM2 9h7v10H5a3 3 0 0 1-3-3ZM13 11h6v5a3 3 0 0 1-6 0ZM14 2h2a3 3 0 0 1 3 3v4h-5Z"],
+    ["dots","Dots","M2 6a4 4 0 1 0 8 0 4 4 0 1 0-8 0M12 6a4 4 0 1 0 8 0 4 4 0 1 0-8 0M2 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0M12 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0"],
+    ["square","Square","M2 2h8v8H2ZM12 2h8v8h-8ZM2 12h8v8H2ZM12 12h8v8h-8Z"],
+    ["extra-rounded","Extra rounded","M2 12Q2 2 12 2h4a4 4 0 0 1 0 8h-6v6a4 4 0 0 1-8 0ZM12 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0"],
+    ["classy","Leaf","M2 10V6Q2 2 6 2h4v8ZM12 2h8v8h-8ZM2 12h8v8H2ZM12 12h8v4q0 4-4 4h-4Z"],
+    ["classy-rounded","Petal","M2 10Q2 2 10 2v8ZM12 10Q12 2 20 2v8ZM2 12h8q0 8-8 8ZM12 12h8q0 8-8 8Z"]
+  ]) {
+    const b = document.createElement("button");
+    b.className = "preset sm";
+    b.dataset.dot = shape;
+    b.title = label;
+    b.setAttribute("aria-label", label + " modules");
+    b.innerHTML = '<svg viewBox="0 0 22 22" width="21" height="21" aria-hidden="true"><path fill="currentColor" d="' + path + '"/></svg>';
+    $("dotPresets").appendChild(b);
+  }
+  hookPresets("dotPresets", "dot", "dotType", true);
+  hookPresets("eyePresets", "eye", "eyeType", true);
   hookPresets("inkPresets", "ink", "inkMood", true);
   hookPresets("cornerPresets", "corner", "cornerType", true);
   hookPresets("bgStylePresets", "scenebg", "sceneBg", false);
@@ -2554,7 +3193,7 @@
     };
     // emoji png at 256px is ~74KB ~ far over the 8KB share cap. webp squeezes
     // the same glyph under it, so emoji logos survive refresh + share links.
-    // Safari can't ENCODE webp ~ it falls back to the crisp png (session-only).
+    // Safari can't ENCODE webp ~ it falls back to the crisp png (device only).
     const big = draw(256);
     let d = big.toDataURL("image/webp", 0.8);
     if (!d.startsWith("data:image/webp") || d.length > 8192) {
@@ -2569,9 +3208,10 @@
     b.textContent = e;
     b.setAttribute("aria-label", "Use " + e + " as logo");
     b.addEventListener("click", () => {
+      ++logoUpload;
       state.logo = emojiLogo(e);
       custom.logo = true;
-      $("logoPrev").innerHTML = `<img src="${state.logo}" alt="logo" />`;
+      paintLogo();
       update(true);
     });
     $("emojiRow").appendChild(b);
@@ -2652,17 +3292,50 @@
     b.addEventListener("click", () => {
       const svg = b.querySelector("svg");
       if (!svg) return;
+      ++logoUpload;
       state.logo = iconLogo(svg);
       custom.logo = true;
-      $("logoPrev").innerHTML = `<img src="${state.logo}" alt="logo" />`;
+      paintLogo();
       update(true);
     });
     $("emojiRow").appendChild(b);
   });
 
+  const adjustments = ["cardRadius","capSize","logoSize","qrScale","textureOpacity"];
+  for (const field of adjustments) {
+    $(field).oninput = () => {
+      state[field] = +$(field).value / (field === "qrScale" ? 100 : 1);
+      update(field === "logoSize");
+    };
+  }
+  $("recenter").onclick = () => { state.qrPos = []; sel = null; update(false); };
+  function syncAdjustments() {
+    for (const key of adjustments) {
+      const value = Math.round(state[key] * (key === "qrScale" ? 100 : 1));
+      $(key).value = value;
+      $(key+"Val").textContent = key === "capSize" ? (value / 10) + "%" : value + "%";
+    }
+    $("recenter").hidden = !state.qrPos.some(Boolean);
+    $("logoSize").parentElement.hidden = !state.logo;
+    $("textureOpacity").parentElement.hidden = state.texture === "none";
+    $("capSize").parentElement.hidden = !state.caption.trim();
+    $("blendOptions").hidden = state.sceneBg !== "blend";
+    for (const [name,key] of [["dot","dotType"],["eye","eyeType"],["scenebg","sceneBg"],["ink","inkMood"],["corner","cornerType"]]) {
+      document.querySelectorAll(".preset[data-" + name + "]").forEach(b => {
+        const active = b.dataset[name] === state[key];
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+    }
+  }
+
   // colors: compact chips → popup picker (swatches + native custom)
   let popTarget = "fg";
   function syncChips() {
+    syncAdjustments();
+    $("startDot").style.background = state.bg;
+    $("endDot").style.background = state.gradientEnd;
+    $("hexColor").value = state[popTarget];
     $("fgDot").style.background = state.fg;
     $("baseDot").style.background = state.base;
     $("bgDot").style.background = state.bg;
@@ -2689,17 +3362,33 @@
     $("capChip").classList.toggle("editing", open && popTarget === "capColor");
   }
   document.body.appendChild($("colorPop"));
-  function showPop(target) {
+  function showPop(target, anchor) {
     const pop = $("colorPop");
     if (!pop.hidden && popTarget === target) { hidePop(); return; } // tap again to close
     popTarget = target;
     pop.hidden = false;
     const ids = { fg: "fgChip", base: "baseChip", bg: "bgChip", outline: "outChip", capColor: "capChip" };
-    const r = $(ids[target]).getBoundingClientRect();
+    $("hexError").hidden = true;
+    $("hexColor").value = state[target];
+    const r = (anchor || $(ids[target])).getBoundingClientRect();
     pop.style.left = Math.max(12, Math.min(r.left, innerWidth - pop.offsetWidth - 12)) + "px";
     pop.style.top = Math.max(12, Math.min(r.bottom + 8, innerHeight - pop.offsetHeight - 90)) + "px";
     setChipEditing();
   }
+  for (const [id,target] of [["startChip","bg"],["endChip","gradientEnd"]]) {
+    $(id).onclick = e => { e.stopPropagation(); showPop(target,$(id)); };
+  }
+  $("hexColor").oninput = e => {
+    const v = "#" + e.target.value.trim().replace(/^#/, "");
+    $("hexError").hidden = isHex(v);
+    if (!isHex(v)) return;
+    state[popTarget] = v;
+    syncChips(); update(popTarget === "fg");
+  };
+  $("hexColor").onfocus = e => e.target.select();
+  $("hexColor").onkeydown = e => {
+    if (e.key === "Enter" && $("hexError").hidden) { e.preventDefault(); hidePop(); }
+  };
   function hidePop() { $("colorPop").hidden = true; setChipEditing(); }
   $("fgChip").addEventListener("click", (e) => { e.stopPropagation(); showPop("fg"); });
   $("baseChip").addEventListener("click", (e) => { e.stopPropagation(); showPop("base"); });
@@ -2734,6 +3423,14 @@
   });
 
   // logo — corners rounded to match the QR design language
+  function paintLogo() {
+    $("logoPrev").textContent = "—";
+    if (!state.logo) return;
+    const image = new Image();
+    image.alt = "Center logo";
+    image.src = state.logo;
+    $("logoPrev").replaceChildren(image);
+  }
   function roundLogo(dataUrl) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -2748,41 +3445,48 @@
         roundRectPath(cx, 0, 0, w, h, Math.min(w, h) * 0.18);
         cx.clip();
         cx.drawImage(img, 0, 0, w, h);
-        resolve(c.toDataURL("image/png"));
+        const png = c.toDataURL("image/png");
+        // Keep high-entropy uploads below typical per-origin draft quotas.
+        resolve(png.length > 3000000 ? c.toDataURL("image/webp", .96) : png);
       };
       img.onerror = reject;
       img.src = dataUrl;
     });
   }
-  let bigLogoHinted = false; // warn once ~ big uploads never travel in the share hash
+  let logoUpload = 0, bigLogoHinted = false; // warn once ~ big uploads never travel in the share hash
   $("logoBtn").addEventListener("click", () => $("logoInput").click());
   $("logoInput").addEventListener("change", (e) => {
     const file = e.target.files[0]; if (!file) return;
+    e.target.value = "";
+    const token = ++logoUpload;
     const reader = new FileReader();
-    reader.onload = async (ev) => {
+    const fail = () => { if (token === logoUpload) projectNotice("Choose a readable image for your logo."); };
+    reader.onerror = fail;
+    reader.onload = async ev => {
       try {
-        state.logo = await roundLogo(ev.target.result);
-      } catch (err) {
-        state.logo = ev.target.result; // unreadable as image? use as-is
-      }
+        const logo = await roundLogo(ev.target.result);
+        if (token !== logoUpload) return; // a newer logo or a different design won
+        state.logo = logo;
+      } catch { fail(); return; }
       custom.logo = true;
       if (state.logo && state.logo.length > 8192 && !bigLogoHinted) {
         bigLogoHinted = true;
-        flashHint("Big logos stay on this device ~ re-add after sharing");
+        projectNotice("Use an editable file to share this logo. Design links omit large uploads.");
       }
-      $("logoPrev").innerHTML = `<img src="${state.logo}" alt="logo" />`;
+      paintLogo();
       update(true);
     };
     reader.readAsDataURL(file);
   });
   $("logoClear").addEventListener("click", () => {
+    ++logoUpload;
     state.logo = undefined; $("logoInput").value = "";
     custom.logo = false; // back to untouched — the next look may dress it again
     $("logoPrev").textContent = "—"; update(true);
   });
 
   // format selection — chosen at export time via dropdown, preview reshapes live
-  const FORMAT_NAMES = { square: "Square", wallpaper: "Phone wallpaper", poster: "Poster A4", story: "Story 9:16",
+  const FORMAT_NAMES = { square: "Square", wide: "Widescreen", portrait: "Portrait", business: "Business card", wallpaper: "Phone wallpaper", poster: "Poster A4", story: "Story 9:16",
     sheet: "Sticker sheet", tent: "Table tent", counter: "Counter card" };
   function syncFmtSelect() {
     $("fmtSelLabel").textContent = `${FORMAT_NAMES[state.format]} · ${FORMATS[state.format].label.split(" · ")[0]}`;
@@ -2800,7 +3504,7 @@
   }
   // studio aspect chips — choose the artboard right in the editor bar
   // (print sheets stay out of the chip row: pick them from the format dropdown)
-  const CHIP_LABELS = { square: "Square", wallpaper: "Phone", poster: "A4", story: "Story" };
+  const CHIP_LABELS = { square: "Square", wide: "16:9", portrait: "4:5", business: "Card", wallpaper: "Phone", poster: "A4", story: "Story" };
   Object.keys(FORMATS).filter((k) => !FORMATS[k].sheet).forEach((k) => {
     const b = document.createElement("button");
     b.className = "fmt-chip" + (k === state.format ? " active" : "");
@@ -2819,10 +3523,6 @@
     const it = selText(), st = selSticker();
     $("fontSelLabel").textContent = it ? it.f : state.capFont;
     $("tbCapDot").style.background = st ? st.c : it ? it.c : state.capColor;
-    // the Content field edits the selected code, or code #1 when nothing is —
-    // keep what it SHOWS in lockstep, or typing silently rewrites the wrong QR
-    const activeData = sel && sel.kind === "qr" && sel.i > 0 ? state.extra[sel.i - 1] : state.data;
-    if (typeof activeData === "string" && $("content").value !== activeData) $("content").value = activeData;
   }
 
   // ---- inline canvas text editing
@@ -2883,7 +3583,7 @@
     update(false);
   }
   $("addTextBtn").addEventListener("click", () => {
-    if (state.texts.length >= 8) return; // the share hash stays small
+    if (state.texts.length >= 8) { projectNotice("Remove a text item to add another. Each design fits 8."); return; }
     commitTextEdit();
     state.texts.push({ t: "Your text", x: 0.5, y: 0.1, s: 0.05, f: state.capFont, c: state.capColor });
     sel = { kind: "text", i: state.texts.length - 1 };
@@ -2977,7 +3677,7 @@
   }
   document.body.appendChild(stickerPop);
   function addSticker(t, k, svg) {
-    if (state.stickers.length >= 10) return;
+    if (state.stickers.length >= 10) { stickerPop.hidden = true; projectNotice("Remove a sticker to add another. Each design fits 10."); return; }
     const st = { t, k, x: 0.5, y: 0.16, s: 0.13, c: state.fg };
     if (t === "icon" && svg) setStickerImg(st, stickerSprite(svg, st.c));
     state.stickers.push(st);
@@ -2991,10 +3691,10 @@
     if (!stickerPop.hidden) { stickerPop.hidden = true; return; }
     commitTextEdit();
     stickerPop.hidden = false;
-    const r = $("addStickerBtn").getBoundingClientRect();
+    const r = $("quickSticker").getBoundingClientRect();
     stickerPop.style.left = Math.max(12, Math.min(r.left, window.innerWidth - 332)) + "px";
-    stickerPop.style.top = "auto";
-    stickerPop.style.bottom = (window.innerHeight - $("editBar").getBoundingClientRect().top + 10) + "px";
+    stickerPop.style.top = r.bottom + 8 + "px";
+    stickerPop.style.bottom = "auto";
   });
   // mobile text tools ~ compact twins in the Artboard card reach the same
   // handlers; CSS hides them at >=1100px where the studio bar owns the originals
@@ -3070,10 +3770,11 @@
   });
   document.body.appendChild(fontList); // floats over everything, like fmtList/texList
   function openFontList(anchor) {
+    fontList.querySelectorAll("[data-font]").forEach(b => b.classList.toggle("active", b.dataset.font === (selText()?.f || state.capFont)));
     Object.keys(FONT_DEFS).forEach(ensureFont); // rows preview themselves in their own face
     fontList.hidden = false; $("fontSelect").classList.add("open");
     const r = anchor.getBoundingClientRect();
-    fontList.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 198)) + "px";
+    fontList.style.left = Math.max(8, Math.min(r.left, window.innerWidth - Math.max(r.width,190) - 8)) + "px";
     fontList.style.width = Math.max(r.width, 190) + "px";
     // flip upward when the anchor sits near the bottom (the studio bar) —
     // anchored by its bottom edge, so late font loads grow the list upward
@@ -3109,12 +3810,12 @@
         return { node, anchor, slotId };
       };
       STUDIO_NODES = [
+        reg("#looksStrip", "dockLooks"),
         reg("#contentPanel", "slotContent"),
         reg('.panel[data-panel="style"]', "slotStyle"),
         reg('.panel[data-panel="scene"]', "slotScene"),
         reg("#addTextBtn", "slotScene"),
         reg("#addStickerBtn", "slotScene"),
-        reg("#fontSelect", "slotScene"),
         reg("#tbCapChip", "slotScene"),
         reg("#exportSheet", "slotExport"),
       ].filter(Boolean);
@@ -3211,6 +3912,7 @@
   // caption, even a center logo. Every one is contrast-checked scannable.
   // Addressable by name via ?look= (and legacy ?theme=).
   const LOOKS = [
+    { name: "orchard", fg: "#123e2e", base: "#ffffff", bg: "#ffda55", out: "#123e2e", tex: "orchard" },
     // the original twelve — palette looks, caption stays default
     { name: "durian",    fg: "#18181b", base: "#ffffff", bg: "#F4F4EF", out: "#18181b", tex: "waves" },
     { name: "matcha",    fg: "#163300", base: "#E8F5D0", bg: "#9FE870", out: "#163300", tex: "leaves" },
@@ -3237,8 +3939,9 @@
   // smart takeover: a look dresses the caption/font/logo only while the user
   // hasn't set their own — one custom edit and looks become visuals-only
   const custom = { caption: false, capFont: false, logo: false };
-  let currentLook = "durian"; // last applied look — coarse analytics context only
+  let currentLook = "orchard"; // last applied look — coarse analytics context only
   function syncThemeUI(name = currentLook) {
+    currentLook = name;
     document.querySelectorAll("#looksStrip .look").forEach((b) => {
       const active = b.dataset.theme === name;
       b.classList.toggle("active", active);
@@ -3252,6 +3955,8 @@
     state.inkMood = t.ink || "press";
     state.cornerType = t.corner || "extra-rounded";
     state.dotType = t.dot || "rounded";
+    state.eyeType = "auto";
+    if (state.sceneBg === "blend") state.sceneBg = "gradient";
     state.texture = t.tex;
     if (!custom.caption) state.caption = t.cap !== undefined ? t.cap : "SCAN ME";
     if (!custom.capFont) state.capFont = t.font || "Urbanist";
@@ -3262,8 +3967,7 @@
     $("caption").value = state.caption;
     $("fontSelLabel").textContent = state.capFont;
     ensureFont(state.capFont).then(() => drawPreview()); // caption re-renders when the face arrives
-    if (state.logo) $("logoPrev").innerHTML = `<img src="${state.logo}" alt="logo" />`;
-    else $("logoPrev").textContent = "—";
+    paintLogo();
     document.querySelectorAll("#inkPresets .preset").forEach(b =>
       b.classList.toggle("active", b.dataset.ink === state.inkMood));
     document.querySelectorAll("#cornerPresets .preset").forEach(b =>
@@ -3273,10 +3977,11 @@
     setTexture(t.tex);
     update(true);
   }
-  const STYLE_FIELDS = ["fg", "base", "bg", "outline", "outlineW", "capColor", "capFont", "cornerType", "dotType", "texture", "inkMood", "sceneBg", "margin"];
+  const styleDefaults = {cardRadius:16, logoSize:40, capSize:42, eyeType:"auto", textureOpacity:100, gradientEnd:"#ff9e57"};
+  const STYLE_FIELDS = [...Object.keys(styleDefaults), "fg", "base", "bg", "outline", "outlineW", "capColor", "capFont", "cornerType", "dotType", "texture", "inkMood", "sceneBg", "margin"];
   function readSavedStyle() {
     try {
-      const value = JSON.parse(localStorage.getItem("qrd_saved_style"));
+      const value = {...styleDefaults, ...JSON.parse(localStorage.getItem("qrd_saved_style"))};
       if (!value || !STYLE_FIELDS.every(key => SHARE_FIELDS[key].ok(value[key]))) return null;
       return value;
     } catch { return null; }
@@ -3311,14 +4016,29 @@
     do { i = Math.floor(Math.random() * LOOKS.length); } while (i === lastTheme);
     lastTheme = i;
     applyLook(LOOKS[i]);
+    $("looksStrip").querySelector(".look.active")?.scrollIntoView({block:"nearest",inline:"nearest"});
+    if (REDUCED_MOTION.matches) return;
     canvas.classList.add("shaking");
     canvas.addEventListener("animationend", () => canvas.classList.remove("shaking"), { once: true });
     animateGenerate(700);
-    [$("shuffleBtn"), $("tbShuffle")].forEach(b => b && b.animate(
+    [$("shuffleBtn").querySelector("svg"), $("mobileShuffle").querySelector("svg")].forEach(b => b && b.animate(
       [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
       { duration: 500, easing: "ease" }
     ));
   }
+  $("quickSticker").addEventListener("click", (e) => { e.stopPropagation(); $("addStickerBtn").click(); });
+  $("quickLogo").addEventListener("click", () => $("logoBtn").click());
+  $("quickText").addEventListener("click", () => $("addTextBtn").click());
+  for (const [id, dir] of [["looksPrev", -1], ["looksNext", 1]]) {
+    $(id).onclick = () => {
+      const strip = $("looksStrip");
+      const end = strip.scrollWidth - strip.clientWidth;
+      const target = dir < 0 && strip.scrollLeft < 2 ? end :
+        dir > 0 && strip.scrollLeft >= end - 2 ? 0 : strip.scrollLeft + dir * strip.clientWidth * .82;
+      strip.scrollTo({left:target, behavior:REDUCED_MOTION.matches ? "instant" : "smooth"});
+    };
+  }
+  $("mobileShuffle").onclick = doShuffle;
   $("tbShuffle").addEventListener("click", doShuffle);
   $("shuffleBtn").addEventListener("click", doShuffle);
   // studio sidebar chrome (≥1100px)
@@ -3355,6 +4075,14 @@
     const x = c.getContext("2d");
     x.fillStyle = t.bg;
     x.fillRect(0, 0, 112, 112);
+    if (t.tex === "orchard") orchard(112,112,x);
+    if (t.tex !== "orchard") {
+      const tile = textureTileCanvas(t.tex);
+      if (tile) {
+        x.save(); x.scale(.32,.32);
+        x.fillStyle = x.createPattern(tile,"repeat"); x.fillRect(0,0,350,350); x.restore();
+      }
+    }
     // mini card
     roundRectPath(x, 22, 22, 68, 68, 16);
     x.fillStyle = t.base;
@@ -3394,10 +4122,10 @@
   }
   LOOKS.forEach((t) => {
     const b = document.createElement("button");
-    b.className = "look" + (t.name === "durian" ? " active" : "");
+    b.className = "look" + (t.name === "orchard" ? " active" : "");
     b.dataset.theme = t.name;
     b.setAttribute("role", "option");
-    b.setAttribute("aria-selected", t.name === "durian" ? "true" : "false");
+    b.setAttribute("aria-selected", t.name === "orchard" ? "true" : "false");
     const lbl = t.label || t.name;
     b.setAttribute("aria-label", lbl + " look");
     const chip = document.createElement("span");
@@ -3428,8 +4156,9 @@
   }
 
   function downloadCanvas(c, name, mime = "image/png", quality) {
-    return new Promise((res) => {
+    return new Promise((res, rej) => {
       c.toBlob((blob) => {
+        if (!blob) return rej(Error("Image encoding failed"));
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = name;
@@ -3440,15 +4169,16 @@
     });
   }
 
-  async function renderDesignCanvas(w, h) {
-    const realQs = sceneLayout(w, h).qs;
+  async function renderDesignCanvas(w, h, batch) {
+    const realQs = sceneLayout(w, h, batch).qs;
     const hiSize = Math.min(4096, Math.max(1024, Math.round(realQs)));
-    const hiRes = await Promise.all(codes().map(async (d) =>
+    const data = batch ? [batch.data] : codes();
+    const hiRes = await Promise.all(data.map(async (d) =>
       inkify(await qrImageAt(hiSize, true, d), hiSize)));
     const texImg = state.texture !== "none" ? textureTileCanvas(state.texture) : null;
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
-    drawScene(c.getContext("2d"), w, h, hiRes, true, texImg);
+    drawScene(c.getContext("2d"), w, h, hiRes, true, texImg, false, batch);
     return c;
   }
   // ---- print sheets: a layout layer OVER the scene pipeline. The design renders
@@ -3461,11 +4191,12 @@
     g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
     if (fmt.sheet === "stickers") {
       // 3×4 tiles; dashed cut guides sit in the gutters, just outside each tile
-      const cols = 3, rows = 4, m = 100, gap = 60, cw = fmt.cell.w, ch = fmt.cell.h;
+      const cols = 3, rows = 4, gap = 60, cw = fmt.cell.w, ch = fmt.cell.h;
       const tile = await renderDesignCanvas(cw, ch);
       g.strokeStyle = "#c9c9c2"; g.lineWidth = 2; g.setLineDash([14, 10]);
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const x = m + c * (cw + gap), y = m + r * (ch + gap);
+        const x = (W - cols*cw - (cols-1)*gap)/2 + c * (cw + gap);
+        const y = (H - rows*ch - (rows-1)*gap)/2 + r * (ch + gap);
         g.drawImage(tile, x, y);
         g.strokeRect(x - 14, y - 14, cw + 28, ch + 28);
       }
@@ -3497,18 +4228,363 @@
     }
     return out;
   }
+  function outputDims(side) {
+    const {w,h} = FORMATS[state.format];
+    const factor = side ? side / Math.max(w,h) : 1;
+    return [Math.round(w * factor), Math.round(h * factor)];
+  }
+  function syncExportSettings() {
+    const fixed = FORMATS[state.format].sheet || fileType === "svg" || fileType === "pdf";
+    $("outputSize").hidden = !!fixed;
+    for (const option of $("imageSize").options) {
+      option.textContent = (option.value === "0" ? "Original · " : "") + outputDims(+option.value).join(" × ") + " px";
+    }
+    $("fileName").placeholder = activeProject?.name || "qrdurian-" + state.format;
+    $("linkHint").textContent = (state.logo?.length > 8192 ? "This logo only travels in an editable backup file. " : "") +
+      "Anyone with the link can read all QR content, including passwords." +
+      (location.protocol === "file:" ? " Links open the public version. Use an editable file to transfer new styles." : "");
+    $("codeOnly").querySelector("summary").textContent = state.extra.length ? "Download QR " + (editingCode+1) + " only" : "Download QR only";
+  }
+  function outputName(ext, suffix = "") {
+    const name = ($("fileName").value.trim() || activeProject?.name || "qrdurian-" + state.format)
+      .replace(/[\\/:*?"<>|\x00-\x1f]/g, "-").replace(/\.(png|jpe?g|svg|pdf)$/i, "").replace(/^\.+|[. ]+$/g,"");
+    return (name || "qrdurian") + suffix + "." + ext;
+  }
   async function renderSceneCanvas() {
+    await Promise.all([state.capFont,...state.texts.map(t=>t.f)].map(ensureFont));
     const fmt = FORMATS[state.format];
-    return fmt.sheet ? sheetLayout(state.format) : renderDesignCanvas(fmt.w, fmt.h);
+    if (fmt.sheet) return sheetLayout(state.format);
+    return renderDesignCanvas(...outputDims($("outputSize").hidden ? 0 : +$("imageSize").value));
+  }
+  function saveBlob(blob, filename) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  // A one-page PDF containing a JPEG at the format's physical 300 dpi size.
+  // Objects are ASCII except for the image. Blob sizes give exact byte offsets.
+  async function exportPdf() {
+    const canvas = await renderSceneCanvas();
+    const jpeg = await new Promise(resolve => canvas.toBlob(resolve,"image/jpeg",.98));
+    if (!jpeg) throw Error("PDF image failed");
+    const w = (canvas.width * 72/300).toFixed(3), h = (canvas.height * 72/300).toFixed(3);
+    const commands = "q " + w + " 0 0 " + h + " 0 0 cm /QR Do Q\n";
+    const pieces = ["%PDF-1.4\n"], offsets = [];
+    let length = pieces[0].length;
+    function object(...segments) {
+      offsets.push(length);
+      const block = new Blob([offsets.length + " 0 obj\n", ...segments, "\nendobj\n"]);
+      length += block.size;
+      pieces.push(block);
+    }
+    object("<< /Type /Catalog /Pages 2 0 R >>");
+    object("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    object("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + w + " " + h + "] /Resources << /XObject << /QR 4 0 R >> >> /Contents 5 0 R >>");
+    object("<< /Type /XObject /Subtype /Image /Width " + canvas.width + " /Height " + canvas.height +
+      " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.size + " >>\nstream\n", jpeg,"\nendstream");
+    object("<< /Length " + commands.length + " >>\nstream\n" + commands + "endstream");
+    pieces.push("xref\n0 6\n0000000000 65535 f \n");
+    for (const offset of offsets) pieces.push(String(offset).padStart(10,"0") + " 00000 n \n");
+    pieces.push("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + length + "\n%%EOF\n");
+    saveBlob(new Blob(pieces,{type:"application/pdf"}),outputName("pdf"));
+  }
+
+  async function exportCode(ext) {
+    const index = editingCode, data = codes()[index], suffix = "-qr" + (index+1);
+    if (ext === "svg") {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2048" height="2048" viewBox="-200 -200 1424 1424">' +
+        await codeSvgInner(data, 0) + '</svg>';
+      saveBlob(new Blob([svg],{type:"image/svg+xml"}),outputName(ext,suffix));
+      return;
+    }
+    const c = document.createElement("canvas");
+    c.width = c.height = 2048;
+    const img = inkify(await qrImageAt(1472,true,data),1472);
+    c.getContext("2d").drawImage(img,288,288);
+    await downloadCanvas(c,outputName(ext,suffix));
+  }
+  for (const [id,ext] of [["codePng","png"],["codeSvg","svg"]]) {
+    $(id).onclick = () => busy($(id), () => exportCode(ext));
   }
   async function exportSceneImage(ext) {
     const mime = ext === "jpg" ? "image/jpeg" : "image/png";
-    await downloadCanvas(await renderSceneCanvas(), `qrdurian-${state.format}.${ext}`, mime, 0.92);
+    await downloadCanvas(await renderSceneCanvas(), outputName(ext), mime, 0.92);
   }
+  // Bulk PNG export. Supplying a row to the regular renderer avoids editing
+  // state, undo history or the autosaved draft while the zip is being made.
+  (() => {
+    const dialog = $("batchDialog"), input = $("batchInput"), run = $("batchRun");
+    const status = $("batchStatus"), progress = $("batchProgress"), size = $("batchSize");
+    const fields = $("batchFields"), names = $("batchNames"), encoder = new TextEncoder();
+    const maxInput = 256 * 1024, maxOutput = 64 * 1024 * 1024;
+    let csv = false, running = false, cancelled = false;
+
+    // Read two fields per record, including escaped quotes and quoted line breaks.
+    function parseCSV(text) {
+      const rows = [];
+      let cell = "", record = [], quoted = false, closed = false, line = 1, start = 1, firstRow = true;
+      function fail() { throw Error("Line " + start + " needs two columns. Quote any commas inside a value."); }
+      for (let i = 0; i <= text.length; i++) {
+        const c = text[i] ?? "\n";
+        if (c === "\n") line++;
+        if (quoted) {
+          if (c !== '"') cell += c;
+          else if (text[i + 1] === '"') { cell += '"'; i++; }
+          else { quoted = false; closed = true; }
+        } else if (c === "," || c === "\n") {
+          record.push(cell);
+          cell = ""; closed = false;
+          if (record.length > 2) fail();
+          if (c === "\n") {
+            if (record.length === 2) {
+              const [name, data] = record;
+              const header = firstRow && /^name$/i.test(name.trim()) && /^(data|url)$/i.test(data.trim());
+              if (!header) rows.push({ line: start, name: name.trim(), data });
+              firstRow = false;
+            } else if (record[0].trim()) fail();
+            record = []; start = line;
+          }
+        } else if (c === '"' && !cell && !closed) quoted = true;
+        else if (c === '"' || (closed && !/\s/.test(c))) fail();
+        else if (!closed) cell += c;
+      }
+      if (quoted) throw Error("Close the quoted field on line " + start + ".");
+      return rows;
+    }
+
+    function rowsFromInput() {
+      const text = input.value.replace(/^\uFEFF/, "");
+      if (encoder.encode(text).length > maxInput) throw Error("Use a list under 256 KB.");
+      const rows = csv ? parseCSV(text) : text.split("\n")
+        .map((data, i) => ({ data: data.trim(), name: "", line: i + 1 })).filter(row => row.data);
+      if (rows.length > 50) throw Error("Split the list into groups of up to 50.");
+      for (const {line, data, name} of rows) {
+        if (!data.trim()) throw Error("Add data on line " + line + ".");
+        if (encoder.encode(data).length > 2953) throw Error("Shorten the data on line " + line + ".");
+        if (csv && !name) throw Error("Add a name on line " + line + ".");
+        if (csv && names.checked && (Array.from(name).length > 32 || /[\r\n]/.test(name))) {
+          throw Error("Shorten the name on line " + line + " to 32 characters on one line, or turn off captions.");
+        }
+      }
+      return rows;
+    }
+
+    function filename(row, i) {
+      // Numeric prefixes prevent collisions, dot paths and reserved device names.
+      const slug = row.name.normalize("NFC").replace(/[^\p{L}\p{N}\p{M}_-]+/gu, "-").replace(/^-+|-+$/g, "");
+      return String(i + 1).padStart(2, "0") + "-" + (Array.from(slug).slice(0, 44).join("") || "qr") + ".png";
+    }
+
+    // PNGs are already compressed. A small ZIP32 writer can store them as-is.
+    function makeArchive() {
+      const entries = [], directory = [];
+      let offset = 0;
+      const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
+        for (let bit = 0; bit < 8; bit++) n = (n >>> 1) ^ (n & 1 ? 0xedb88320 : 0);
+        return n;
+      });
+      const now = new Date();
+      const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+      const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+      return {
+        add(name, bytes) {
+          if (offset + bytes.length > maxOutput) throw Error("ZIP exceeds 64 MB. Choose fewer rows or smaller images.");
+          let crc = 0xffffffff;
+          for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+          const path = encoder.encode(name);
+          const local = new DataView(new ArrayBuffer(30));
+          local.setUint32(0, 0x04034b50, true);
+          local.setUint16(4, 20, true);
+          local.setUint16(6, 0x800, true); // UTF-8 paths
+          local.setUint16(10, time, true);
+          local.setUint16(12, date, true);
+          local.setUint32(14, ~crc, true);
+          local.setUint32(18, bytes.length, true);
+          local.setUint32(22, bytes.length, true);
+          local.setUint16(26, path.length, true);
+          const central = new DataView(new ArrayBuffer(46));
+          central.setUint32(0, 0x02014b50, true);
+          central.setUint16(4, 20, true);
+          new Uint8Array(central.buffer).set(new Uint8Array(local.buffer, 4), 6);
+          central.setUint32(42, offset, true);
+          entries.push(local, path, bytes);
+          directory.push(central, path);
+          offset += local.byteLength + path.length + bytes.length;
+        },
+        finish() {
+          const end = new DataView(new ArrayBuffer(22));
+          end.setUint32(0, 0x06054b50, true);
+          end.setUint16(8, directory.length / 2, true);
+          end.setUint16(10, directory.length / 2, true);
+          end.setUint32(12, directory.reduce((sum, part) => sum + part.byteLength, 0), true);
+          end.setUint32(16, offset, true);
+          return new Blob([...entries, ...directory, end], { type: "application/zip" });
+        },
+      };
+    }
+
+    function report(message, warn = false) {
+      status.textContent = message;
+      status.classList.toggle("warn", warn);
+    }
+
+    function validate() {
+      $("batchExample").textContent = input.value ? "Clear" : "Try example";
+      input.removeAttribute("aria-invalid");
+      try {
+        const rows = rowsFromInput();
+        run.disabled = !rows.length;
+        if (rows.length) report(rows.length + (rows.length === 1 ? " code" : " codes") + " · " + filename(rows[0], 0) + (rows.length > 1 ? " …" : ""));
+        else report("Paste a list, import a file or try the example.");
+        return rows;
+      } catch (error) {
+        input.setAttribute("aria-invalid", "true");
+        run.disabled = true;
+        report(error.message, true);
+        return [];
+      }
+    }
+
+    function mode(asCSV) {
+      csv = asCSV;
+      $("batchCSV").setAttribute("aria-pressed", String(csv));
+      $("batchLines").setAttribute("aria-pressed", String(!csv));
+      $("batchNameOption").hidden = !csv;
+      $("batchLabel").textContent = csv ? "Two columns, name and data" : "One link or text per line";
+      input.placeholder = csv ? "name,data\nMenu,https://example.com/menu\nOrder,https://example.com/order" :
+        "https://example.com/menu\nhttps://example.com/order";
+      validate();
+    }
+
+    function dimensions(side) {
+      const {w, h} = designDims();
+      const ratio = side / Math.max(w, h);
+      return [Math.round(w * ratio), Math.round(h * ratio)];
+    }
+
+    function openBatch() {
+      for (const option of size.options) option.textContent = dimensions(option.value).join(" × ") + " px";
+      mode(csv);
+      dialog.showModal();
+    }
+    $("batchBtn")?.addEventListener("click", openBatch);
+    $("batchExportBtn")?.addEventListener("click", openBatch);
+    $("batchClose").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("keydown", e => e.stopPropagation());
+    dialog.addEventListener("close", () => { cancelled = true; });
+    $("batchLines").addEventListener("click", () => mode(false));
+    $("batchCSV").addEventListener("click", () => mode(true));
+    $("batchExample").addEventListener("click", () => {
+      input.value = input.value ? "" : input.placeholder;
+      validate();
+      input.focus();
+    });
+    input.addEventListener("input", () => {
+      if (!csv && /^(?:\uFEFF)?name,\s*(data|url)\s*\n/i.test(input.value)) mode(true);
+      else validate();
+    });
+    names.addEventListener("change", validate);
+    size.addEventListener("change", validate);
+    $("batchImport").addEventListener("click", () => $("batchFile").click());
+    $("batchFile").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      e.target.value = "";
+      if (file.size > maxInput) {
+        run.disabled = true;
+        return report("File too large. Choose a file under 256 KB or edit the current list.", true);
+      }
+      fields.disabled = true;
+      run.disabled = true;
+      try {
+        input.value = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+        mode(/\.csv$/i.test(file.name) || /^name,\s*(data|url)\s*\n/i.test(input.value));
+      } catch {
+        run.disabled = true;
+        report("Couldn’t read this file. Save it as UTF-8 or paste the list.", true);
+      } finally { fields.disabled = false; }
+    });
+
+    function scanMatches(image, row) {
+      const {x, y, cardSize} = sceneLayout(image.width, image.height, row);
+      const crop = document.createElement("canvas");
+      crop.width = crop.height = Math.min(640, Math.round(cardSize));
+      const cx = crop.getContext("2d");
+      cx.drawImage(image, x, y, cardSize, cardSize, 0, 0, crop.width, crop.height);
+      const pixels = cx.getImageData(0, 0, crop.width, crop.height);
+      return jsQR(pixels.data, pixels.width, pixels.height)?.data === row.data;
+    }
+
+    async function renderRow(row, w, h, warnings) {
+      const image = await renderDesignCanvas(w, h, row);
+      try {
+        if (cancelled) return;
+        if (window.jsQR) {
+          try { if (!scanMatches(image, row)) warnings.push(row.line); }
+          catch { warnings.push(row.line); }
+        }
+        const png = await new Promise(resolve => image.toBlob(resolve, "image/png"));
+        if (!png) throw Error("PNG export failed");
+        return new Uint8Array(await png.arrayBuffer());
+      } finally {
+        image.width = image.height = 0; // release large canvas buffers between files
+      }
+    }
+
+    run.addEventListener("click", async () => {
+      if (running) { cancelled = true; report("Stopping…"); return; }
+      const rows = validate();
+      if (!rows.length) return;
+      const [w, h] = dimensions(size.value);
+      const archive = makeArchive(), warnings = [];
+      fields.disabled = running = true;
+      cancelled = false;
+      progress.max = rows.length;
+      progress.value = 0;
+      progress.hidden = false;
+      run.toggleAttribute("data-busy", true);
+      run.querySelector("span").textContent = "Cancel";
+      try {
+        report("Preparing images…");
+        await loadJsQR().catch(() => {});
+        for (const [i, row] of rows.entries()) {
+          if (cancelled) return;
+          report("Making " + (i + 1) + " of " + rows.length + "…");
+          row.caption = csv && names.checked ? row.name : state.caption;
+          const bytes = await renderRow(row, w, h, warnings).catch(() => {
+            throw Error("Couldn’t render line " + row.line + ". Try shorter data or a smaller size.");
+          });
+          if (cancelled) return;
+          archive.add(filename(row, i), bytes);
+          progress.value = i + 1;
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(archive.finish());
+        a.download = "qrdurian-" + rows.length + ".zip";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        if (!window.jsQR) report("ZIP ready. Scan check unavailable. Test before printing.", true);
+        else if (warnings.length) report("ZIP ready. Check scans on lines " + warnings.join(", ") + ".", true);
+        else report("ZIP ready. " + rows.length + (rows.length === 1 ? " code scans." : " codes scan."));
+      } catch (error) {
+        report(error.message, true);
+      } finally {
+        if (cancelled) report("Stopped. Your list is ready to edit.");
+        run.removeAttribute("data-busy");
+        run.querySelector("span").textContent = "Download ZIP";
+        progress.hidden = true;
+        fields.disabled = running = false;
+      }
+    });
+  })();
+
   async function shareScene() {
     const c = await renderSceneCanvas();
     const blob = await new Promise((res) => c.toBlob(res, "image/png"));
-    const file = new File([blob], `qrdurian-${state.format}.png`, { type: "image/png" });
+    const file = new File([blob], outputName("png"), { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: "QR Durian" }); }
       catch (e) { /* user dismissed the share sheet — not an error */ }
@@ -3553,7 +4629,8 @@
              .replace(/url\(['"]?#([^'")]+?)['"]?\)/g, `url(#$1-c${i})`)
              .replace(/(xlink:href|href)="#([^"]*)"/g, `$1="#$2-c${i}"`);
     const m = src.match(/<svg[^>]*>([\s\S]*)<\/svg>\s*$/);
-    return m ? m[1] : "";
+    if (!m) throw Error("No vector output");
+    return m[1];
   }
   async function exportSvg() {
     const fmt = FORMATS[state.format];
@@ -3571,12 +4648,14 @@
     out.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`);
     const imports = [...fams].map((f) => (FONT_DEFS[f] && FONT_DEFS[f].gf) || GF_URLS[f]).filter(Boolean)
       .map((gf) => `@import url('https://fonts.googleapis.com/css2?family=${gf}&amp;display=swap');`).join("");
-    if (imports) out.push(`<style>${imports}</style>
-<link rel="stylesheet" href="editor.css">`);
+    if (imports) out.push("<style>" + imports + "</style>");
 
     out.push("<defs>");
     if (state.sceneBg !== "solid") {
-      out.push(`<linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(state.bg, 14)}"/><stop offset="1" stop-color="${shade(state.bg, -14)}"/></linearGradient>`);
+      const blend = state.sceneBg === "blend";
+      out.push('<linearGradient id="bgGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + (blend ? W : 0) + '" y2="' + H + '">' +
+        '<stop offset="0" stop-color="' + (blend ? state.bg : shade(state.bg,14)) + '"/>' +
+        '<stop offset="1" stop-color="' + (blend ? state.gradientEnd : shade(state.bg,-14)) + '"/></linearGradient>');
     }
     let texRect = "";
     if (state.texture !== "none") {
@@ -3593,21 +4672,23 @@
     out.push("</defs>");
 
     out.push(`<rect width="${W}" height="${H}" fill="${state.sceneBg === "solid" ? state.bg : "url(#bgGrad)"}"/>`);
-    if (texRect) out.push(texRect);
+    if (state.texture !== "none") {
+      out.push('<g opacity="' + state.textureOpacity / 100 + '">' + (state.texture === "orchard" ? orchard(W,H) : texRect) + '</g>');
+    }
 
-    const r = cardSize * 0.16;
+    const r = cardSize * state.cardRadius / 100;
     cards.forEach((c, i) => {
       out.push(`<rect x="${c.x}" y="${c.y}" width="${cardSize}" height="${cardSize}" rx="${r}" fill="${cardColor()}"/>`);
       if (state.outlineW > 0) {
         const lw = cardSize * 0.0045 * state.outlineW;
-        out.push(`<rect x="${c.x + lw / 2}" y="${c.y + lw / 2}" width="${cardSize - lw}" height="${cardSize - lw}" rx="${Math.max(2, r - lw / 2)}" fill="none" stroke="${state.outline}" stroke-width="${lw}"/>`);
+        out.push(`<rect x="${c.x + lw / 2}" y="${c.y + lw / 2}" width="${cardSize - lw}" height="${cardSize - lw}" rx="${Math.max(0, r - lw / 2)}" fill="none" stroke="${state.outline}" stroke-width="${lw}"/>`);
       }
       out.push(`<g clip-path="url(#qrclip-${i})"><svg x="${c.x + pad}" y="${c.y + pad}" width="${qs}" height="${qs}" viewBox="0 0 1024 1024">${inners[i] || inners[0]}</svg></g>`);
     });
 
     const ls = u * 0.008;
     if (cap) {
-      let fs = Math.round(u * 0.042);
+      let fs = Math.round(u * state.capSize / 1000);
       const fontFor = (px) => `700 ${px}px "${state.capFont}", Urbanist, 'Open Sans', -apple-system, Arial, sans-serif`;
       const tw = svgTextW(cap, fontFor(fs), ls);
       if (tw > W * 0.92) fs = Math.max(9, Math.floor(fs * (W * 0.92) / tw));
@@ -3631,7 +4712,7 @@
     const blob = new Blob([out.join("\n")], { type: "image/svg+xml" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `qrdurian-${state.format}.svg`;
+    a.download = outputName("svg");
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
@@ -3640,13 +4721,16 @@
   const FT_HINTS = {
     png: "Full design with ink texture and background. Best quality.",
     jpg: "Full design, smaller file — handy for WhatsApp and email.",
-    svg: "Full design as vector ~ scales to any size. Ink becomes clean modules.",
+    svg: "Scalable vector artwork with crisp modules.",
+    pdf: "One page at 300 dpi with high-resolution raster artwork.",
   };
   $("fileTypePresets").querySelectorAll(".preset").forEach((b) => {
     b.addEventListener("click", () => {
       $("fileTypePresets").querySelectorAll(".preset").forEach(x => x.classList.remove("active"));
       b.classList.add("active");
       fileType = b.dataset.ft;
+      if (libraryReady && !histLock) queueDraft();
+      syncExportSettings();
       $("ftHint").textContent = FT_HINTS[fileType];
       syncGalleryUI();
     });
@@ -3657,14 +4741,15 @@
     const sheet = FORMATS[state.format].sheet;
     $("fileTypePresets").querySelector('[data-ft="svg"]').disabled = !!sheet;
     if (sheet && fileType === "svg") $("fileTypePresets").querySelector('[data-ft="png"]').click();
-    $("ftHint").textContent = sheet ? "Print sheets export as PNG or JPG ~ SVG is off here." : FT_HINTS[fileType];
+    syncExportSettings();
+    $("ftHint").textContent = sheet && fileType !== "pdf" ? "Print sheets export as PNG, JPG or PDF." : FT_HINTS[fileType];
     const tag = $("sheetTag");
     tag.hidden = !sheet;
     if (sheet) tag.textContent = SHEET_TAGS[sheet];
   }
   $("downloadBtn").addEventListener("click", () =>
     busy($("downloadBtn"), async () => {
-      await (fileType === "svg" ? exportSvg() : exportSceneImage(fileType));
+      await (fileType === "svg" ? exportSvg() : fileType === "pdf" ? exportPdf() : exportSceneImage(fileType));
     })
   );
   $("shareBtn").addEventListener("click", () => busy($("shareBtn"), shareScene));
@@ -3701,7 +4786,7 @@
   } catch (e) { /* not supported */ }
   function syncGalleryUI() {
     // Photos button only where it works: file-share support + an image type selected
-    $("shareBtn").hidden = !(canShareFiles && fileType !== "svg");
+    $("shareBtn").hidden = !(canShareFiles && ["png","jpg"].includes(fileType));
     const sub = $("downloadBtn").querySelector(".sub");
     if (sub) sub.textContent = fileType === "svg" ? "SVG file" : "to Files";
   }
@@ -3709,7 +4794,7 @@
     const b = $("copyLinkBtn");
     const saved = b.innerHTML;
     const payload = encodeDesign();
-    const link = location.origin + location.pathname + "#d=" + payload; // self-contained share link
+    const link = (location.protocol === "file:" ? "https://qrdurian.com/" : location.origin + location.pathname) + "#d=" + payload; // self-contained share link
     b.disabled = true; b.textContent = "Making link…";
     try {
       await navigator.clipboard.writeText(link);
@@ -3744,6 +4829,11 @@
     drawPreview();
   }
   function openSheet(name) {
+    if (name === "export") syncExportSettings();
+    stickerPop.hidden = true;
+    if (name !== openPanel) {
+      $("studioScroll").scrollTop = $("exportSheet").scrollTop = $("controlsCard").scrollTop = 0;
+    }
     openPanel = name;
     document.body.dataset.section = name;
     document.body.classList.toggle("sheet-open", !isStudio());
@@ -3761,7 +4851,14 @@
     drawPreview();
   }
   document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => openSheet(b.dataset.nav)));
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { hidePop(); if (!isStudio()) closeSheet(); } });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+    if (!$("colorPop").hidden) return hidePop();
+    for (const pop of [stickerPop, fontList, $("fmtList"), $("texList")]) {
+      if (!pop.hidden) { pop.hidden = true; return; }
+    }
+    if (!isStudio()) closeSheet();
+  });
   $("sheetClose").addEventListener("click", closeSheet);
   $("exportClose").addEventListener("click", closeSheet);
   // tapping the QR: select/deselect items (caption, texts, multi-code cards)
@@ -3821,7 +4918,10 @@
     if (hit) {
       sel = hit; suppressOpen = true;
       syncBarToSelection();
-      if (hit.kind === "qr") syncContentFromState(); // the Content field edits this code now
+      if (hit.kind === "qr" && hit.i !== editingCode) {
+        syncContentFromState();
+        if (openPanel === "export") syncExportSettings();
+      }
       if (hit.kind === "qr") {
         const q = hitRects.qrs[hit.i];
         if (q) {
@@ -3880,7 +4980,7 @@
     requestPreview();
   });
   ["pointerup", "pointercancel"].forEach((ev) => $("artboard").addEventListener(ev, () => {
-    if (dragSel || dragRz) { dragSel = null; dragRz = null; syncURL(); }
+    if (dragSel || dragRz) { dragSel = null; dragRz = null; syncAdjustments(); syncURL(); }
   }));
   document.addEventListener("keydown", (e) => {
     if ((e.key === "Delete" || e.key === "Backspace") && sel &&
@@ -3918,20 +5018,435 @@
   // remix CTA — shown only when the editor boots from a shared #d= link (set in Boot)
   $("promoClose").addEventListener("click", () => { $("remixPromo").hidden = true; });
 
+  // ================= Local projects =================
+  // Named saves are explicit checkpoints. Autosave writes a separate working
+  // draft, synchronously flushed at pagehide so a quick refresh keeps edits.
+  const library = $("designLibrary"), action = $("designAction");
+  let activeProject = null, unsaved = false, libraryReady = false, draftTimer, toastTimer;
+  const initialDesign = { design: encodeDesign(), look: currentLook, type: fileType };
+  function projectNotice(message) {
+    const toast = $("projectToast");
+    clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.hidden = false;
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 3600);
+  }
+  function setSaveStatus(label, failed = false) {
+    $("saveStatus").textContent = label;
+    $("saveStatus").dataset.project = activeProject && !failed ? activeProject.name + " · " : "";
+    $("saveStatus").classList.toggle("failed", failed);
+    $("saveStatus").title = failed ? "Choose Save to download a backup file." :
+      activeProject ? "Editing " + activeProject.name : "Stored in this browser only";
+  }
+  function queueDraft() {
+    if (!libraryReady || document.body.classList.contains("embed")) return;
+    unsaved = true;
+    setSaveStatus("Saving…");
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(writeDraft, 300);
+  }
+  function writeDraft() {
+    clearTimeout(draftTimer);
+    draftTimer = null;
+    try {
+      const draft = { snapshot: projectSnapshot(), activeProject, unsaved, draftName };
+      localStorage.setItem("qrd_autosave", JSON.stringify(draft));
+      if (fromQuery && location.search) {
+        try { history.replaceState(null, "", location.pathname); } catch {}
+      }
+      setSaveStatus(!unsaved && activeProject ? "Design saved" : "Draft saved");
+    } catch {
+      setSaveStatus("Draft not saved", true);
+      projectNotice("Couldn’t autosave. Choose Save to keep a copy.");
+    }
+    updateShareCode();
+  }
+  function readDraft() {
+    if (document.body.classList.contains("embed")) return null;
+    try {
+      const raw = localStorage.getItem("qrd_autosave");
+      if (!raw) return null;
+      if (!raw.startsWith("{")) {
+        designFields(raw); // check legacy hash before applying it
+        unsaved = true;
+        return { design: raw, look: currentLook, type: "png" };
+      }
+      const draft = JSON.parse(raw);
+      const snap = draft.snapshot;
+      if (!validSnapshot(snap)) throw new Error();
+      activeProject = draft.activeProject;
+      draftName = typeof draft.draftName === "string" ? draft.draftName.slice(0, 64) : "";
+      unsaved = draft.unsaved;
+      return snap;
+    } catch {
+      setSaveStatus("Draft unavailable", true);
+      return null;
+    }
+  }
+  window.addEventListener("pagehide", () => { if (draftTimer) writeDraft(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && draftTimer) writeDraft(); });
+
+  // Keep thumbnails and names separate. Browsing a large collection never
+  // loads all the uploaded logos. Both stores change in one transaction.
+  let projectDB;
+  function openProjectDB() {
+    if (!projectDB) projectDB = new Promise((resolve, reject) => {
+      const request = indexedDB.open("qrdurian", 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore("designs");
+        request.result.createObjectStore("library", { keyPath: "id" });
+      };
+      request.onsuccess = () => {
+        request.result.onversionchange = () => { request.result.close(); projectDB = null; };
+        resolve(request.result);
+      };
+      request.onerror = request.onblocked = () => reject(new Error());
+    }).catch(error => { projectDB = null; throw error; });
+    return projectDB;
+  }
+  async function projects(mode, operation) {
+    const db = await openProjectDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(["library", "designs"], mode);
+      const result = operation(tx.objectStore("library"), tx.objectStore("designs"), tx);
+      tx.oncomplete = () => resolve(result?.result);
+      tx.onabort = () => reject(tx.error || new Error("changed"));
+    });
+  }
+  function storeProject(previous, entry, snapshot) {
+    return projects("readwrite", (items, designs, tx) => {
+      const save = () => {
+        if (!entry) {
+          items.delete(previous.id);
+          designs.delete(previous.id);
+        } else {
+          items.put(entry);
+          if (snapshot) designs.put(snapshot, entry.id);
+        }
+      };
+      if (!previous) return save();
+      const request = items.get(previous.id);
+      request.onsuccess = () => {
+        // A second tab may have moved on. Never overwrite its newer work.
+        if (request.result?.updated !== previous.updated) tx.abort();
+        else save();
+      };
+    });
+  }
+  const readProject = id => projects("readonly", (_, designs) => designs.get(id));
+  const activeRef = ({ id, name, updated }) => ({ id, name, updated });
+  function projectPreview() {
+    if (qrPending || qrOverflow || !contentReady) return "";
+    const c = document.createElement("canvas"), { w, h } = designDims();
+    const scale = 240 / Math.max(w, h);
+    c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+    drawScene(c.getContext("2d"), c.width, c.height, qrImgs, true, textureTileCanvas(state.texture));
+    return c.toDataURL("image/png");
+  }
+  function validSnapshot(snap) {
+    if (typeof snap?.design !== "string" || snap.design.length > 100000 ||
+        !["png", "jpg", "svg", "pdf"].includes(snap.type) || typeof snap.look !== "string") return false;
+    const o = designFields(snap.design);
+    if (snap.look.length > 80 || !["n", "q", "l"].every(key => typeof o?._c?.[key] === "boolean")) return false;
+    for (const [key, spec] of Object.entries(SHARE_FIELDS)) {
+      if (key === "logo" && !(spec.k in o)) continue;
+      if (!spec.ok(o[spec.k])) return false;
+    }
+    if (o.j.some(st => "img" in st) || !o.u || o.e.some(value => !value)) return false;
+    return snap.logo === undefined ||
+      (!o.l && typeof snap.logo === "string" && snap.logo.length <= 6500000 && rasterLogo.test(snap.logo));
+  }
+  function downloadProject(name, snapshot) {
+    // A portable file only carries fields affecting the artwork. Never include
+    // inactive form inputs, other projects, or the local editing history.
+    const { design, logo, look, type } = snapshot;
+    const file = { app: "QRDurian", version: 1, name, design, logo, look, type };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name.replace(/[\\/:*?"<>|\x00-\x1F]/g, "-") + ".qrdurian.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+
+  let libraryItems = [];
+  const storageMessage = "Couldn’t save in this browser. Free up space or download an editable file.";
+  function libraryStatus(message, error = false) {
+    $("libraryNote").textContent = message;
+    $("libraryNote").classList.toggle("failed", error);
+    $("libraryNote").hidden = !message;
+  }
+  async function refreshLibrary() {
+    libraryStatus("Loading designs…");
+    $("projectList").replaceChildren();
+    try {
+      libraryItems = await projects("readonly", items => items.getAll());
+      libraryItems.sort((a, b) => b.updated - a.updated);
+      renderLibrary();
+    } catch {
+      libraryStatus("Local storage is unavailable. You can still open and download editable files.", true);
+    }
+  }
+  function renderLibrary() {
+    const list = $("projectList"), search = $("projectSearch");
+    list.replaceChildren();
+    search.hidden = !libraryItems.length;
+    const query = search.value.toLowerCase().trim();
+    for (const entry of libraryItems) {
+      if (!entry.name.toLowerCase().includes(query)) continue;
+      const row = document.createElement("article");
+      const open = document.createElement("button");
+      open.className = "project-open";
+      open.setAttribute("aria-label", "Open " + entry.name);
+      const image = new Image();
+      image.src = entry.thumbnail || "icon-192.png";
+      image.alt = "";
+      const description = document.createElement("span");
+      const title = document.createElement("strong");
+      title.textContent = entry.name;
+      const date = new Date(entry.updated).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+      const details = document.createElement("small");
+      details.textContent = (entry.id === activeProject?.id ? "Editing · " : "") + entry.format + " · " + date;
+      description.append(title, details);
+      open.append(image, description);
+      open.onclick = async () => {
+        try {
+          const snapshot = await readProject(entry.id);
+          if (!validSnapshot(snapshot)) throw new Error();
+          switchDesign(snapshot, activeRef(entry));
+        } catch { libraryStatus("Can’t open this save. Reopen My designs to refresh the list.", true); }
+      };
+      const controls = document.createElement("div");
+      for (const [name, icon, fn] of [
+        ["Rename", "pencil", () => showAction("rename", entry)],
+        ["Duplicate", "copy", () => showAction("duplicate", entry)],
+        ["Download file", "download", async () => {
+          try { downloadProject(entry.name, await readProject(entry.id)); }
+          catch { libraryStatus("Couldn’t read this design. Reopen My designs to try again.", true); }
+        }],
+        ["Delete", "trash-2", () => showAction("delete", entry)],
+      ]) {
+        const b = document.createElement("button");
+        b.className = "project-icon";
+        b.title = name;
+        b.setAttribute("aria-label", name + " " + entry.name);
+        b.innerHTML = '<i data-lucide="' + icon + '"></i>';
+        b.onclick = fn;
+        controls.appendChild(b);
+      }
+      row.append(open, controls);
+      list.appendChild(row);
+    }
+    lucide.createIcons();
+    libraryStatus(list.children.length ? "" : query ? "No matches. Try another name." :
+      "Your library is empty. Save your first design to come back to it anytime.");
+  }
+  $("projectSearch").addEventListener("input", renderLibrary);
+  $("libraryBtn").onclick = () => {
+    $("projectToast").hidden = true;
+    $("projectSearch").value = "";
+    library.showModal();
+    refreshLibrary();
+  };
+  function syncProjectType(type) {
+    const target = FORMATS[state.format].sheet && type === "svg" ? "png" : type;
+    if (target !== fileType) $("fileTypePresets").querySelector('[data-ft="' + target + '"]').click();
+    syncSheetUI();
+  }
+  function switchDesign(snap, ref = null, importedName = null) {
+    const open = () => {
+      $("fileName").value = "";
+      $("imageSize").value = "0";
+      library.close();
+      activeProject = ref;
+      histStack.length = 0;
+      histPos = -1;
+      histControl = null;
+      setContentTab("link");
+      histApply(snap);
+      syncProjectType(snap.type);
+      histPush();
+      openSheet("content");
+      unsaved = !!importedName;
+      draftName = importedName || "";
+      writeDraft();
+      if (importedName) projectNotice("File opened. Choose Save to add it to My designs.");
+    };
+    if (unsaved) showAction("replace", null, open);
+    else open();
+  }
+  $("newDesign").onclick = () => switchDesign(initialDesign);
+  $("importDesign").onclick = () => $("designFile").click();
+  $("designFile").onchange = async e => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      if (file.size > 7000000) throw new Error();
+      const { app, version, name, design, logo, look, type } = JSON.parse(await file.text());
+      const snap = { design, logo, look, type };
+      if (app !== "QRDurian" || version !== 1 || typeof name !== "string" ||
+          !name.trim() || name.length > 64 || !validSnapshot(snap)) throw new Error();
+      const source = logo || designFields(design).l;
+      if (source) {
+        const img = new Image();
+        img.src = source;
+        await img.decode();
+        if (img.naturalWidth > 1024 || img.naturalHeight > 1024) throw new Error();
+      }
+      switchDesign(snap, null, name);
+    } catch {
+      libraryStatus("Couldn’t open this file. Choose a QRDurian .qrdurian.json backup under 7 MB.", true);
+    }
+  };
+  let draftName = "", operation, pending = false;
+  function projectError(message) {
+    $("projectError").textContent = message;
+    $("projectError").hidden = !message;
+  }
+  function showAction(kind, entry, after) {
+    const saving = kind === "save", replacing = kind === "replace", deleting = kind === "delete";
+    const titles = {
+      save: activeProject ? "Update design" : "Save design",
+      rename: "Rename design", duplicate: "Duplicate design",
+      delete: "Delete design?", replace: "Replace current draft?",
+    };
+    const hints = {
+      save: "Saved designs and editable files include your logo and QR content, including any passwords.",
+      rename: "This changes the name in My designs.",
+      duplicate: "The copy includes every QR code and the original design.",
+      delete: "“" + entry?.name + "” will be removed from this browser." +
+        (entry?.id === activeProject?.id ? " The open draft will stay in the editor." : ""),
+      replace: "Your current edits are only in this draft. Cancel and save them first if you want to keep them.",
+    };
+    $("projectToast").hidden = true;
+    operation = { kind, entry, after };
+    const name = $("projectName");
+    name.value = kind === "duplicate" ? entry.name.slice(0, 57) + " copy" :
+      entry?.name || draftName || "Untitled design";
+    name.disabled = $("projectNameField").hidden = deleting || replacing;
+    $("designActionTitle").textContent = titles[kind];
+    $("designActionInfo").textContent = hints[kind];
+    $("projectConfirm").textContent = ({ save: activeProject ? "Update" : "Save", rename: "Rename",
+      duplicate: "Duplicate", delete: "Delete", replace: "Replace draft" })[kind];
+    $("projectConfirm").classList.toggle("project-danger", deleting);
+    $("projectCopy").hidden = !saving || !activeProject;
+    $("projectBackup").hidden = !saving;
+    projectError("");
+    action.showModal();
+    if (!name.disabled) { name.focus(); name.select(); }
+    else $("projectCancel").focus();
+  }
+  function showSave() {
+    commitTextEdit();
+    showAction("save", activeProject);
+    if (!contentReady || qrOverflow) projectError("Complete the QR content first. Your draft stays in the editor.");
+  }
+  $("saveBtn").onclick = $("librarySave").onclick = showSave;
+  document.addEventListener("keydown", e => {
+    if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "s" || e.altKey ||
+        document.body.classList.contains("embed") || document.querySelector("dialog[open]")) return;
+    e.preventDefault();
+    showSave();
+  });
+  for (const dialog of [library, action]) {
+    dialog.querySelectorAll("[data-dismiss]").forEach(b => b.onclick = () => dialog.close());
+    dialog.addEventListener("keydown", e => e.stopPropagation());
+    dialog.addEventListener("cancel", e => { if (pending) e.preventDefault(); });
+  }
+  function checkedSnapshot() {
+    const snapshot = projectSnapshot();
+    if (!contentReady || qrOverflow || !validSnapshot(snapshot)) {
+      projectError("Finish the QR content or shorten it before saving.");
+      return null;
+    }
+    return snapshot;
+  }
+  $("projectBackup").onclick = () => {
+    const snapshot = checkedSnapshot();
+    if (snapshot) downloadProject($("projectName").value.trim() || "Untitled design", snapshot);
+  };
+  $("projectCopy").onclick = () => submitProject(true);
+  $("projectForm").onsubmit = e => { e.preventDefault(); submitProject(false); };
+  async function submitProject(copy) {
+    if (pending) return;
+    const { kind, entry, after } = operation;
+    let name = $("projectName").value.trim();
+    if (copy && name === entry?.name) name = name.slice(0, 59) + " copy";
+    if (kind === "replace") { action.close(); after(); return; }
+    if (kind !== "delete" && !name) { projectError("Add a design name."); $("projectName").focus(); return; }
+    const submit = $("projectConfirm"), label = submit.textContent;
+    const saving = kind === "save";
+    const previous = copy || kind === "duplicate" ? null : entry;
+    pending = true;
+    submit.textContent = "Working…";
+    action.querySelectorAll("button").forEach(b => b.disabled = true);
+    $("projectName").readOnly = true;
+    try {
+      if (kind === "delete") {
+        await storeProject(entry, null);
+        if (entry.id === activeProject?.id) { activeProject = null; unsaved = true; writeDraft(); }
+      } else {
+        // An immediate keyboard save can arrive before the delayed QR redraw.
+        // Let it finish for an accurate thumbnail, with a bounded fallback.
+        if (saving && qrPending) {
+          const until = performance.now() + 1500;
+          while (qrPending && performance.now() < until) await new Promise(resolve => setTimeout(resolve, 40));
+        }
+        const snapshot = saving ? checkedSnapshot() : kind === "duplicate" ? await readProject(entry.id) : null;
+        if (saving && !snapshot) return;
+        if (kind === "duplicate" && !snapshot) throw new Error("changed");
+        const next = {
+          id: previous?.id || crypto.getRandomValues(new Uint32Array(4)).join("-"),
+          name, updated: Date.now(),
+          format: saving ? FORMAT_NAMES[state.format] : entry.format,
+          thumbnail: saving ? projectPreview() : entry.thumbnail,
+        };
+        await storeProject(previous, next, snapshot);
+        if (saving || (kind === "rename" && entry.id === activeProject?.id)) {
+          activeProject = activeRef(next);
+          if (saving) { unsaved = false; draftName = ""; }
+          writeDraft();
+        }
+      }
+      action.close();
+      if (saving) {
+        library.close();
+        projectNotice("Saved “" + name + "” to My designs.");
+      } else {
+        await refreshLibrary();
+        $("newDesign").focus();
+      }
+    } catch (e) {
+      projectError(e.message === "changed" ? "This save changed in another tab. Reopen My designs or save a copy." : storageMessage);
+    } finally {
+      pending = false;
+      submit.textContent = label;
+      action.querySelectorAll("button").forEach(b => b.disabled = false);
+      $("projectName").readOnly = false;
+    }
+  }
+
   // ================= Boot =================
   lucide.createIcons();
   // hydrate from, in priority order: a shared #d= link, the query-param API,
   // or the local autosave (so a refresh restores your last session)
-  let fromShare = false;
-  const booted =
-    (location.hash.startsWith("#d=") && (fromShare = decodeDesign(location.hash.slice(3), true))) ||
-    applyQueryParams() ||
-    (() => { try { const a = localStorage.getItem("qrd_autosave"); return a && decodeDesign(a); } catch (e) { return false; } })();
+  if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embed");
+  const fromShare = location.hash.startsWith("#d=") && decodeDesign(location.hash.slice(3), true);
+  const fromQuery = !fromShare && applyQueryParams();
+  const localDraft = !fromShare && !fromQuery && readDraft();
+  if (localDraft) {
+    hydrateProject(localDraft);
+    setSaveStatus(!unsaved && activeProject ? "Design saved" : "Draft saved");
+  }
+  const booted = fromShare || fromQuery || localDraft;
+  if (fromShare || fromQuery) unsaved = true;
   // a shared link has been absorbed into state — clean it out of the address bar,
   // and invite the visitor to remix it (the viral loop: receive → tweak → re-share)
-  if (fromShare) {
-    history.replaceState(null, "", location.pathname);
+  if (fromShare && !document.body.classList.contains("embed")) {
+    try { history.replaceState(null, "", location.pathname); } catch {}
     $("remixPromo").hidden = false;
+    setTimeout(() => { $("remixPromo").hidden = true; }, 5000);
   }
   if (booted) {
     $("content").value = state.data;
@@ -3951,8 +5466,12 @@
       x.classList.toggle("active", x.dataset.fmt === state.format));
     document.querySelectorAll("#fmtChips .fmt-chip").forEach(x =>
       x.classList.toggle("active", x.dataset.fmt === state.format));
-    if (state.logo) $("logoPrev").innerHTML = `<img src="${state.logo}" alt="logo" />`;
+    paintLogo();
     syncThemeUI(bootLook || currentLook);
+  }
+  if (!booted) {
+    $("outlineW").value = $("outlineWVal").textContent = state.outlineW;
+    $("texSelLabel").textContent = TEXTURE_NAMES[state.texture];
   }
   // a fresh visit (no shared link / query / autosave) still shows the default
   // link in the field, so the box always matches the QR on open
@@ -3968,13 +5487,18 @@
     x.classList.toggle("active", x.dataset.font === state.capFont));
   // a shared design may use faces we haven't loaded yet — fetch, then repaint once
   const bootFonts = [state.capFont, ...state.texts.map((it) => it.f)].filter((f) => f !== "Urbanist");
-  if (bootFonts.length) Promise.all(bootFonts.map(ensureFont)).then(() => drawPreview());
+  Promise.all([state.capFont, ...bootFonts].map(ensureFont)).then(() => drawPreview());
   rebuildStickerSprites(); // shared designs carry sticker names only — sprites build here
   syncContentFromState();
+  if (localDraft) {
+    if (localDraft.draft) restoreContentDraft(localDraft.draft);
+    syncProjectType(localDraft.type);
+  }
   if (!document.body.classList.contains("embed")) openSheet("content"); // mobile/tablet land with the Content card; studio + embed land clean
   if (window.ResizeObserver) new ResizeObserver(requestPreview).observe(document.querySelector(".editor-section"));
   drawPreview();
-  queueQr();
+  if (contentReady) queueQr();
+  libraryReady = true;
   histPush(); // seed undo history with the boot state ~ the first undo returns here
 </script>
 </body>

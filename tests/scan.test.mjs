@@ -189,3 +189,234 @@ test("editor content modes, imported payloads and exports stay consistent", { ti
   })()`);
   assert.ok(Math.abs(portrait.ratio - portrait.expected) < .01);
 });
+
+test("content tools preserve structured forms, imported Unicode and the selected QR", { timeout: 60_000 }, async (t) => {
+  const { srv, port } = await serve();
+  const { proc, ws } = await launchChrome(10333 + Math.floor(Math.random() * 500));
+  const c = cdp(ws); await c.ready;
+  t.after(() => { c.close(); proc.kill(); srv.close(); });
+  await c.send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
+  await c.evaluate(`new Promise((resolve, reject) => {
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (document.getElementById('content')?.value) { clearInterval(timer); resolve(); }
+      else if (++tries > 100) { clearInterval(timer); reject(Error('editor not ready')); }
+    }, 100);
+  })`);
+
+  const cases = [
+    ["phone", { tfPhoneNumber: "+60 (12) 345-6789" }, "tel:+60123456789"],
+    ["sms", { tfSmsNumber: "+60 123456789", tfSmsBody: "A & B" }, "sms:+60123456789?body=A%20%26%20B"],
+    ["email", { tfEmailTo: "hi+qr@example.com", tfEmailSubject: "#1", tfEmailBody: "A\nB" }, "mailto:hi+qr@example.com?subject=%231&body=A%0D%0AB"],
+    ["wifi", { tfWifiSsid: "Hub", tfWifiHidden: "true" }, "WIFI:T:nopass;S:Hub;H:true;;"],
+    ["location", { tfLat: "-3.5", tfLng: "101.2" }, "https://www.google.com/maps/search/?api=1&query=-3.5%2C101.2"],
+    ["social", { tfPlatform: "youtube", tfHandle: "@cafe" }, "https://www.youtube.com/@cafe"],
+    ["vcard", { tfVcName: "Aina", tfVcOrg: "A, B" }, "BEGIN:VCARD\nVERSION:3.0\nN:Aina;;;;\nFN:Aina\nORG:A\\, B\nEND:VCARD"],
+    ["event", { tfEvTitle: "Dinner", tfEvStart: "2026-12-20T18:30", tfEvNotes: "A\nB" }, "BEGIN:VEVENT\nSUMMARY:Dinner\nDTSTART:20261220T183000\nDESCRIPTION:A\\nB\nEND:VEVENT"],
+  ];
+  for (const [type, fields, expected] of cases) {
+    const result = await c.evaluate(`(() => {
+      document.querySelector('[data-type="${type}"]').click();
+      for (const [key, value] of Object.entries(${JSON.stringify(fields)})) {
+        $(key).value = value;
+        $(key).dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      syncContentFromState();
+      return [state.data, contentType, checkedPayload().data];
+    })()`);
+    assert.deepEqual(result, [expected, type, expected]);
+  }
+
+  const text = "  你好 • Selamat datang! 😃\nhttps://example.com/one\nhttps://example.com/two";
+  const output = await c.evaluate(`(async () => {
+    $("addQrBtn").click();
+    setContentType("text");
+    $("tfTextBody").value = ${JSON.stringify(text)};
+    $("tfTextBody").dispatchEvent(new Event("input"));
+    const original = codes();
+    $("codeTabs").children[0].click();
+    if (contentType !== "event") throw Error("Lost the first QR");
+    deleteSelection();
+    if (state.data !== original[1]) throw Error("Deleted the wrong QR");
+    await loadJsQR();
+    const png = await renderDesignCanvas(1024, 1024);
+    const blob = await new Promise(resolve => png.toBlob(resolve));
+    state.data = "temporary";
+    await importQrImage(blob);
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1120"><rect width="1120" height="1120" fill="white"/><g transform="translate(48,48)">' + await codeSvgInner(state.data, 0) + '</g></svg>';
+    const vector = new Image();
+    vector.src = "data:image/svg+xml," + encodeURIComponent(svg);
+    await vector.decode();
+    return [original[0], original[1], state.data, decodeImage(vector, 1120)];
+  })()`);
+  assert.deepEqual(output, [cases.at(-1)[2], text, text, text]);
+});
+
+test("named designs and autosave retain logos, multiple codes and unfinished forms", { timeout: 60_000 }, async t => {
+  const { srv, port } = await serve();
+  const { proc, ws } = await launchChrome(10333 + Math.floor(Math.random() * 500));
+  const c = cdp(ws); await c.ready;
+  t.after(() => { c.close(); proc.kill(); srv.close(); });
+  const wait = async condition => {
+    for (let n = 0; n < 100; n++) {
+      try { if (await c.evaluate(condition)) return; } catch (error) {
+        if (!/context|defined|initialization/.test(error.message)) throw error;
+      }
+      await new Promise(resolve => setTimeout(resolve, 80));
+    }
+    assert.fail("Editor timed out waiting for " + condition);
+  };
+  await c.send("Page.navigate", { url: 'http://127.0.0.1:' + port + '/' });
+  await wait('document.querySelector("#looksStrip .look") && libraryReady && !qrPending');
+  await c.evaluate(`(async () => {
+    const el = $("content");
+    el.value = "https://example.org/one"; el.dispatchEvent(new Event("input"));
+    $("addQrBtn").click();
+    el.value = "https://example.org/two"; el.dispatchEvent(new Event("input"));
+    setFormat("poster");
+    const logo = await (await fetch("icon-512.png")).blob();
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([logo], "logo.png", { type: "image/png" }));
+    $("logoInput").files = transfer.files; $("logoInput").dispatchEvent(new Event("change"));
+  })()`);
+  await wait('state.logo?.length > 8192 && !qrPending');
+  const logo = await c.evaluate("state.logo");
+  assert.equal(await c.evaluate('"l" in designFields(encodeDesign())'), false, "large logos stay off share links");
+  await c.evaluate('$("saveBtn").click(); $("projectName").value = "Posters"; $("projectConfirm").click()');
+  await wait('!$("designAction").open && activeProject?.name === "Posters"');
+  await c.evaluate('$("libraryBtn").click()');
+  await wait('document.querySelector("#projectList .project-open")');
+  await c.evaluate('$("newDesign").click()');
+  await wait('state.extra.length === 0 && !state.logo && !qrPending');
+  await c.evaluate('$("libraryBtn").click()');
+  await wait('document.querySelector("#projectList .project-open")');
+  await c.evaluate('document.querySelector("#projectList .project-open").click()');
+  await wait('!$("designLibrary").open && !qrPending');
+  assert.equal(await c.evaluate("state.logo") === logo, true, "restore the exact logo");
+  assert.deepEqual(await c.evaluate("[...codes(), state.format]"), ["https://example.org/one", "https://example.org/two", "poster"]);
+  await c.evaluate('$("logoClear").click(); histUndo()');
+  assert.equal(await c.evaluate("state.logo") === logo, true, "undo restores an uploaded logo");
+  await c.evaluate('document.querySelector("[data-type=wa]").click(); $("tfWaPhone").value = "123"; $("tfWaPhone").dispatchEvent(new Event("input"))');
+  await wait('!contentReady && $("saveStatus").textContent === "Draft saved"');
+  await c.evaluate("window.beforeRefresh = true");
+  await c.send("Page.reload");
+  await wait('document.querySelector("#looksStrip .look") && libraryReady && !window.beforeRefresh');
+  assert.deepEqual(await c.evaluate('[contentType, $("tfWaPhone").value, contentReady]'), ["wa", "123", false]);
+  assert.equal(await c.evaluate("state.logo") === logo, true, "autosave restores the exact logo");
+});
+
+test("campaign tags, styling, printable exports, and every QR on a board", { timeout: 60_000 }, async t => {
+  const {srv,port} = await serve();
+  const {proc,ws} = await launchChrome(11000 + Math.floor(Math.random()*500));
+  const c = cdp(ws); await c.ready;
+  t.after(() => { c.close(); proc.kill(); srv.close(); });
+  await c.send("Page.navigate", { url: 'http://127.0.0.1:' + port + '/' });
+  const wait = async condition => {
+    for (let i = 0; i < 100; i++) {
+      if (await c.evaluate(condition)) return;
+      await new Promise(resolve => setTimeout(resolve,100));
+    }
+    assert.fail("Timed out waiting for " + condition);
+  };
+  await wait('document.querySelector("#scanBadge.show") !== null');
+  const params = await c.evaluate(`(() => {
+    $("content").value="https://example.org/menu?table=6#dessert";
+    $("content").dispatchEvent(new Event("input"));
+    $("campaignBtn").click();
+    $("campaignForm").elements.utm_campaign.value = "Café launch";
+    $("campaignApply").click();
+    document.querySelector('[data-dot="classy-rounded"]').click();
+    document.querySelector('[data-eye="square"]').click();
+    document.querySelector('[data-scenebg="blend"]').click();
+    $("capSize").value = "60"; $("capSize").dispatchEvent(new Event("input"));
+    const before = encodeDesign();
+    histUndo(); histRedo();
+    const url = new URL(state.data);
+    return [url.searchParams.get("table"),url.searchParams.get("utm_campaign"),url.hash,
+      state.dotType,state.eyeType,state.sceneBg,state.capSize,before === encodeDesign()];
+  })()`);
+  assert.deepEqual(params, ["6","Café launch","#dessert","classy-rounded","square","blend",60,true]);
+  const result = await c.evaluate(`(async () => {
+    const capture = URL.createObjectURL;
+    let file;
+    URL.createObjectURL = blob => { file=blob; return capture.call(URL,blob); };
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = () => {};
+    try {
+      await exportSvg();
+      const dom = new DOMParser().parseFromString(await file.text(),"image/svg+xml");
+      const node = dom.documentElement.localName;
+      const image = new Image(); image.src = capture.call(URL,file); await image.decode();
+      const same = decodeImage(image, 800) === state.data;
+      await exportCode("png");
+      const qr = new Image(); qr.src = capture.call(URL,file); await qr.decode();
+      const only = decodeImage(qr,800) === state.data;
+      setFormat("sheet");
+      await exportPdf();
+      const pdf = await file.text();
+      return [node,same,only,pdf.startsWith("%PDF-1.4"),pdf.includes("/MediaBox [0 0 595.200 841.920]"),pdf.endsWith("%%EOF\\n")];
+    } finally { URL.createObjectURL = capture; HTMLAnchorElement.prototype.click = click; }
+  })()`);
+  assert.deepEqual(result, ["svg",true,true,true,true,true]);
+  await c.evaluate(`setFormat("wide"); $("addQrBtn").click(); $("content").value="QR 2"; composeType(); $("addQrBtn").click();`);
+  await wait('document.getElementById("scanBadge").textContent.includes("3/3")');
+  await c.evaluate('state.qrPos=[{x:.5,y:.5},{x:.5,y:.5}]; update(false)');
+  await wait('document.getElementById("scanBadge").textContent.includes("1, 2")');
+  await c.evaluate('$("scanBadge").click(); $("scanFix").click()');
+  await wait('document.getElementById("scanBadge").textContent.includes("3/3")');
+  assert.equal(await c.evaluate('codes()[1]'),"QR 2");
+});
+
+test("mobile bulk export keeps Unicode, handles duplicate names and leaves the design alone", {timeout: 60000}, async t => {
+  const {srv,port} = await serve();
+  const {proc,ws} = await launchChrome(11500 + Math.floor(Math.random()*500));
+  const c = cdp(ws); await c.ready;
+  t.after(() => { c.close(); proc.kill(); srv.close(); });
+  await c.send("Emulation.setDeviceMetricsOverride", {mobile:true, width:390, height:844, deviceScaleFactor:1});
+  await c.send("Page.navigate", {url: 'http://127.0.0.1:' + port + '/'});
+  await c.evaluate(`new Promise((resolve,reject) => {
+    let n=0;
+    const timer=setInterval(() => {
+      if (document.querySelector("#scanBadge.show")) { clearInterval(timer); resolve(); }
+      if (++n > 150) { clearInterval(timer); reject(Error("Editor did not load")); }
+    },100);
+  })`);
+  const zip = await c.evaluate(`(async () => {
+    const before = encodeDesign();
+    $("batchBtn").click();
+    $("batchCSV").click();
+    const input = $("batchInput");
+    input.value = "name,data\\nKL,\\n";
+    input.dispatchEvent(new Event("input"));
+    const blocked = $("batchRun").disabled;
+    input.value = 'name,data\\nKL,"Café, 午餐"\\nKL,https://example.com/check';
+    input.dispatchEvent(new Event("input"));
+    const click = HTMLAnchorElement.prototype.click;
+    try {
+      const file = await new Promise((resolve,reject) => {
+        const cancel = setTimeout(() => reject(Error($("batchStatus").textContent)),15000);
+        HTMLAnchorElement.prototype.click = function() {
+          clearTimeout(cancel);
+          fetch(this.href).then(r=>r.arrayBuffer()).then(resolve,reject);
+        };
+        $("batchRun").click();
+      });
+      const view = new DataView(file);
+      const files = [];
+      let offset=0;
+      while (view.getUint32(offset,true) === 0x04034b50) {
+        const size = view.getUint32(offset+18,true);
+        const length = view.getUint16(offset+26,true);
+        const name = new TextDecoder().decode(new Uint8Array(file,offset+30,length));
+        offset += 30 + length + view.getUint16(offset+28,true);
+        const img = new Image();
+        img.src = URL.createObjectURL(new Blob([file.slice(offset,offset+size)], {type:"image/png"}));
+        await img.decode();
+        files.push([name,decodeImage(img,768) || decodeImage(img,1024)]);
+        offset += size;
+      }
+      return [blocked, files, before === encodeDesign(), document.documentElement.scrollWidth <= innerWidth];
+    } finally { HTMLAnchorElement.prototype.click = click; }
+  })()`);
+  assert.deepEqual(zip, [true, [["01-KL.png","Café, 午餐"],["02-KL.png","https://example.com/check"]],true,true]);
+});

@@ -1,0 +1,59 @@
+/* Bulk export runs inside a native modal so work on the artboard stays put. */
+#batchDialog {
+  --batch-pad: var(--space-6);
+  --batch-error: #a13819;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: var(--batch-pad); padding-top: var(--space-4);
+  width: min(510px, calc(100vw - 24px)); max-width: none; margin: auto;
+  max-height: calc(100dvh - 24px); box-shadow: var(--shadow);
+  overscroll-behavior: contain; font-size: 14px; line-height: 1.5;
+}
+#batchDialog::backdrop { background: rgb(16 39 27 / .42); }
+#batchDialog :is(.batch-top, .batch-row, .batch-bottom) {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+}
+#batchDialog h2 { font: 700 24px/1.2 Urbanist, sans-serif; letter-spacing: -.03em; margin: 0; }
+#batchDialog p { color: var(--muted); font-size: 13px; margin: 0; }
+#batchInfo { padding: var(--space-1) 0 var(--space-4); }
+#batchDialog button { cursor: pointer; min-height: var(--control); min-width: var(--control); }
+#batchDialog button:disabled { cursor: not-allowed; }
+#batchDialog .btn { font-size: 14px; padding: var(--space-2) var(--space-3); justify-content: center; gap: var(--space-2); }
+#batchDialog #batchClose { flex: 0 0 var(--control); border: 0; margin-right: -8px; }
+#batchClose svg { width: 20px; height: 20px; }
+#batchFields { border: none; padding: 0; margin: 0; min-width: 0; }
+#batchDialog label { font-weight: 600; font-size: 13px; }
+#batchDialog .batch-modes { flex: 1; display: flex; border-radius: 12px; padding: var(--space-1); background: var(--bg); }
+#batchDialog .batch-modes button, #batchDialog #batchExample {
+  border-radius: 8px; padding: 0 var(--space-4); color: var(--muted); font-size: 13px;
+  background: transparent; border: 1px solid transparent; font-weight: 600;
+}
+#batchDialog .batch-modes [aria-pressed=true] {
+  background: var(--surface); color: var(--accent); border-color: var(--border); box-shadow: var(--n-raised-sm);
+}
+#batchDialog .batch-modes button { flex: 1; }
+#batchDialog #batchExample { padding: 0; color: var(--accent); flex-shrink: 0; }
+#batchDialog #batchExample:hover { text-decoration: underline; }
+#batchDialog #batchInput { display: block; height: clamp(104px, 21vh, 164px); line-height: 1.55; resize: vertical; }
+#batchDialog #batchInput:focus, #batchDialog #batchSize:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+#batchDialog #batchInput[aria-invalid=true] { border-color: var(--batch-error); }
+#batchNameOption { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control); cursor: pointer; padding-top: var(--space-2); }
+#batchDialog #batchNames { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; accent-color: var(--accent); cursor: pointer; }
+#batchDialog .batch-size { margin: var(--space-4) 0; }
+#batchSize {
+  font-size: 16px; min-height: var(--control); padding: 0 var(--space-2); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text);
+}
+#batchDialog .batch-bottom { border-top: 1px solid var(--border); padding-top: var(--space-4); flex-wrap: wrap; }
+#batchProgress { flex-basis: 100%; height: 8px; accent-color: var(--accent); }
+#batchDialog #batchStatus { flex: 1 1 120px; overflow-wrap: anywhere; }
+#batchDialog #batchStatus.warn { color: var(--batch-error); }
+#batchDialog #batchRun { flex: 0 0 auto; min-width: 164px; }
+#batchDialog #batchRun[data-busy] { background: var(--bg); border-color: var(--border); color: var(--text); }
+#batchRun[data-busy] svg { display: none; }
+@media (max-width: 440px) {
+  #batchDialog { --batch-pad: var(--space-4); }
+  #batchDialog .batch-modes button { padding: 0 var(--space-2); }
+  #batchDialog .btn { padding-inline: var(--space-2); }
+  #batchDialog #batchRun { width: 100%; }
+  #batchDialog #batchStatus { flex-basis: 100%; }
+}

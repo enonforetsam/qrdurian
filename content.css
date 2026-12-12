@@ -1,0 +1,78 @@
+/* Content chooser and local scanner share the editor's surface tokens. */
+#typeChips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+#typeChips .type-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 60px;
+  padding: var(--space-2) 0;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+#typeChips svg { width: 19px; height: 19px; stroke-width: 1.8; }
+#typeChips .type-chip.active, #codeTabs button[aria-pressed=true] {
+  color: var(--accent);
+  background: var(--panel-2);
+  border-color: var(--accent);
+}
+#codeTabs { display: flex; gap: var(--space-2); margin-bottom: var(--space-3); }
+#codeTabs button { flex: 1; justify-content: center; }
+#contentPanel .type-form { gap: var(--space-3); }
+#contentPanel .form-field label { margin: 0 0 var(--space-2); }
+#contentPanel .form-field select {
+  width: 100%;
+  min-height: var(--control);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+}
+#contentPanel :is(input, textarea, select, summary, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+#contentPanel .tf-note, #rawContentField { margin: 0; }
+#rawContentField textarea { display: block; field-sizing: content; min-height: 70px; max-height: 10em; }
+#beautifyStatus, #contentHint { color: var(--accent); font-weight: 600; }
+#beautifyBtn.dragging { border-color: var(--accent); background: var(--panel-2); }
+#cameraBtn, #stopScan { width: 100%; justify-content: center; margin-top: var(--space-3); }
+#qrDetails summary { font-size: 12px; line-height: var(--control); cursor: pointer; font-weight: 600; }
+#qrPayload { display: block; margin-bottom: var(--space-2); }
+#qrCamera {
+  padding: var(--space-6);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: min(440px, calc(100% - var(--space-8)));
+  box-shadow: var(--shadow);
+}
+#qrCamera::backdrop { background: color-mix(in srgb, var(--text) 52%, transparent); }
+#qrCamera h2 { margin: 0 0 var(--space-4); font-size: 20px; }
+#scanVideo { display: block; width: 100%; max-height: 48dvh; border-radius: 10px; background: var(--text); }
+@media (max-width: 1099px) {
+  #contentPanel[data-ctab=link] > .ct-view[data-view=link] { display: flex; flex-direction: column; }
+  #codeTabs { order: -3; }
+  #rawContentField, #contentPanel .type-form, #contentFeedback, #contentHint, #qrDetails { order: -2; }
+  #rawContentField textarea { min-height: var(--control); }
+  #typeChips { margin: var(--space-3) 0 0; }
+  #typeChips .type-chip { min-height: 48px; padding: var(--space-1) 0; }
+  #typeChips svg { width: 18px; height: 18px; }
+}
+@media (max-width: 360px) {
+  #typeChips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
