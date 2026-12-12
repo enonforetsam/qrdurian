@@ -17,9 +17,10 @@
 <link rel="icon" type="image/svg+xml" href="fruit.svg" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#F4F4EF" />
+<meta name="theme-color" content="#F1F5EE" />
 <script src="vendor/qr-code-styling.js"></script>
 <script src="vendor/lucide.min.js"></script>
+<script src="illustrations.js"></script>
 <style>
   :root {
     /* ---- clean white neumorphism — the chrome surface is FIXED (it does not
@@ -29,27 +30,27 @@
     --nl: #FFFFFF;               /* neumorphic highlight (top-left, light) */
     --nd: #D7D9D2;               /* neumorphic shadow  (bottom-right, soft) */
 
-    --bg: #f5f6f2;
+    --bg: #f1f5ee;
     --sun: #ffda50;
-    --active: #e6f5ea;
+    --active: #dff7e9;
     --line: #dde3df;
-    --quiet: #f4f6f5;
-    --grid: #d6dcd5;
+    --quiet: #f1f5f3;
+    --grid: #cbd8cd;
     --positive: #176944;
     --warn: #894209;
     --title: "Urbanist", system-ui, sans-serif;
     --panel: var(--surface);
-    --panel-2: #edf5ef;   /* inset controls share the surface colour */
-    --text: #172d24;             /* ink — 14:1 on surface */
+    --panel-2: #e5f6ee;   /* inset controls share the surface colour */
+    --text: #132f27;             /* ink — 14:1 on surface */
     --muted: #586760;            /* secondary ink — 5.4:1 */
     --border: #dce3df;       /* neumorphism speaks in shadow, not borders */
     --border-2: rgba(32,33,36,.12);
-    --accent: #14553d;           /* graphite accent — clean, neutral */
+    --accent: #105740;           /* graphite accent — clean, neutral */
     --accent-ink: #ffffff;       /* text/icons on accent */
-    --char: #14553d;             /* near-black — the Download colour, 16.9:1 */
+    --char: #105740;             /* near-black — the Download colour, 16.9:1 */
     --char-hover: #183527;
     --char-ink: #ffffff;
-    --ring: #14553d;
+    --ring: #105740;
     --radius: 22px;
     --sat: env(safe-area-inset-top, 0px);
 
@@ -999,7 +1000,7 @@
 <body>
   <header>
     <div class="brand" aria-label="QR Durian">
-      <img src="fruit.svg" width="42" height="42" alt=""/><span>qrdurian</span>
+      <img src="fruit.svg" width="46" height="46" alt=""/><span>qr<b>durian</b></span>
     </div>
     <span id="saveStatus" role="status"></span>
     <div class="header-actions">
@@ -1015,6 +1016,22 @@
     <span>Shared design opened. Save a copy to keep your edits.</span>
     <button id="promoClose" aria-label="Dismiss">✕</button>
   </div>
+
+  <dialog id="lookGallery" aria-labelledby="lookGalleryTitle">
+    <div class="look-gallery-body">
+      <form method="dialog">
+        <h2 id="lookGalleryTitle">Choose a look</h2>
+        <button class="tool" aria-label="Close looks"><i data-lucide="x"></i></button>
+      </form>
+      <div class="look-categories" role="group" aria-label="Filter looks">
+        <button data-filter="all">All</button>
+        <button data-filter="illustration">Illustrated</button>
+        <button data-filter="palette">Colors</button>
+        <button data-filter="occasion">Occasions</button>
+      </div>
+      <div id="lookGrid"></div>
+    </div>
+  </dialog>
 
   <main>
     <!-- STUDIO sidebar (≥1100px only): controls are reparented into the slots by placeStudio() -->
@@ -1039,7 +1056,7 @@
     <button id="reopen" title="Show panel" aria-label="Show panel"><i data-lucide="panel-left-open"></i></button>
     <!-- LEFT: controls (desktop column / mobile bottom sheets) -->
     <section class="card controls" id="controlsCard">
-      <button class="sheet-close corner" id="sheetClose" aria-label="Close editor">✕</button>
+      <button class="sheet-close corner" id="sheetClose" aria-label="Close editor"><i data-lucide="x"></i></button>
       <div class="steps" aria-hidden="true">
         <span class="step" data-step="content"></span>
         <span class="step" data-step="style"></span>
@@ -1057,18 +1074,18 @@
       <div class="ct-view" data-view="link">
       <div id="codeTabs" role="group" aria-label="Edit QR code" hidden></div>
       <div class="type-chips" id="typeChips" role="group" aria-label="Content type">
-        <button class="type-chip active" data-type="link"><i data-lucide="link-2"></i>Link</button>
-        <button class="type-chip" data-type="wifi"><i data-lucide="wifi"></i>Wi-Fi</button>
-        <button class="type-chip" data-type="wa"><i data-lucide="message-circle"></i>WhatsApp</button>
-        <button class="type-chip" data-type="vcard"><i data-lucide="contact"></i>Contact</button>
-        <button class="type-chip" data-type="email"><i data-lucide="mail"></i>Email</button>
-        <button class="type-chip" data-type="phone"><i data-lucide="phone"></i>Phone</button>
-        <button class="type-chip" data-type="sms"><i data-lucide="message-square-text"></i>SMS</button>
-        <button class="type-chip" data-type="event"><i data-lucide="calendar-days"></i>Event</button>
-        <button class="type-chip" data-type="location"><i data-lucide="map-pin"></i>Location</button>
-        <button class="type-chip" data-type="social"><i data-lucide="at-sign"></i>Social</button>
-        <button class="type-chip" data-type="text"><i data-lucide="align-left"></i>Text</button>
-        <button class="type-chip" data-type="pay"><i data-lucide="scan-line"></i>Pay Here</button>
+        <button class="type-chip active" data-type="link"><svg aria-hidden="true" viewBox="0 0 24 24" color="#116248" stroke="currentColor" fill="#96e2b9" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><path d="M9 16H6a4 4 0 0 1 0-8h3M15 8h3a4 4 0 0 1 0 8h-3"/><path d="M7 12h10" fill="none"/></svg>Link</button>
+        <button class="type-chip" data-type="wifi"><svg aria-hidden="true" viewBox="0 0 24 24" color="#135e99" stroke="currentColor" fill="#a2dafa" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><path d="M1.5 7.5q10.5-9 21 0L12 20Z" stroke="none"/><path d="M2 7.5q10-8.5 20 0M5.5 11.5q6.5-6 13 0M8.9 15.2q3.1-2.7 6.2 0" fill="none"/><circle cx="12" cy="19.1" r="1" fill="currentColor"/></svg>Wi-Fi</button>
+        <button class="type-chip" data-type="wa"><svg aria-hidden="true" viewBox="0 0 24 24" color="#0a714f" stroke="currentColor" fill="#91e7bb" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><path d="M3.7 16.5a9.4 9.4 0 1 1 3.6 3.7L2 22Z"/><path stroke="none" fill="currentColor" d="M7.3 7.2q1.7-1.5 2.4-.4l1 2.4q.3.5-.8 1.6.3 1.6 3 3l1.2-1q.5-.4 2.7 1.1 1.5 1.2-.6 2.8-2.3 1.8-7.2-3.1-3.7-4-1.7-6.4Z"/></svg>WhatsApp</button>
+        <button class="type-chip" data-type="vcard"><svg aria-hidden="true" viewBox="0 0 24 24" color="#64409e" stroke="currentColor" fill="#d5bcff" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><rect x="2.7" y="5" width="18.6" height="16" rx="3"/><path d="M9 5V2h6v3M7 18c.7-4 9.3-4 10 0" fill="white"/><circle cx="12" cy="10.5" r="2.5" fill="#fff"/></svg>Contact</button>
+        <button class="type-chip" data-type="email"><svg aria-hidden="true" viewBox="0 0 24 24" color="#a94c14" stroke="currentColor" fill="#ffdc8a" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><rect x="2" y="4.6" width="20" height="15" rx="3"/><path d="m3 7 7.6 5.2q1.4 1 2.8 0L21 7" fill="none"/></svg>Email</button>
+        <button class="type-chip" data-type="phone"><svg aria-hidden="true" viewBox="0 0 24 24" color="#175d98" stroke="currentColor" fill="#a2dafc" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><path d="m8 2.5 2.4 5q.5 1-.8 2l-1 1q1 3 5 5l1.3-1.6q.6-.8 1.6-.5l4.6 2.2q1.1.7-.2 3.1c-2 3.5-5.7 3.4-11.9-1.1C4 14 1.6 8.2 3 5q1-2.7 5-2.5Z"/></svg>Phone</button>
+        <button class="type-chip" data-type="sms"><svg aria-hidden="true" viewBox="0 0 24 24" color="#7140a0" stroke="currentColor" fill="#dbbaff" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><path d="M6 3h12q4 0 4 4v7q0 4-4 4H9l-6 4V7q0-4 3-4Z"/><path d="M7.5 9H17m-9.5 4h6"/></svg>SMS</button>
+        <button class="type-chip" data-type="event"><svg aria-hidden="true" viewBox="0 0 24 24" color="#ad3d58" stroke="currentColor" fill="#ffbccc" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M7.5 2v5m9-5v5M3 10h18M7 14h1m4 0h1m4 0h.1M7 18h1m4 0h1" fill="none"/></svg>Event</button>
+        <button class="type-chip" data-type="location"><svg aria-hidden="true" viewBox="0 0 24 24" color="#b03933" stroke="currentColor" fill="#ffac92" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3" fill="white"/></svg>Location</button>
+        <button class="type-chip" data-type="social"><svg aria-hidden="true" viewBox="0 0 24 24" color="#a53968" stroke="currentColor" fill="#ffc8e2" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><circle cx="12" cy="12" r="9" stroke="none"/><circle cx="12" cy="12" r="4" fill="white"/><path d="M16 8v6c0 5 6 2.5 6-2a10 10 0 1 0-4 8" fill="none"/></svg>Social</button>
+        <button class="type-chip" data-type="text"><svg aria-hidden="true" viewBox="0 0 24 24" color="#445778" stroke="currentColor" fill="#bbcced" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><rect x="2" y="2" width="20" height="20" rx="5" stroke="none"/><path d="M5 6h14M5 10h9m-9 4h14M5 18h10"/></svg>Text</button>
+        <button class="type-chip" data-type="pay"><svg aria-hidden="true" viewBox="0 0 24 24" color="#8a5410" stroke="currentColor" fill="#ffd473" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"><path d="M2 8V4q0-2 2-2h4m8 0h4q2 0 2 2v4m0 8v4q0 2-2 2h-4m-8 0H4q-2 0-2-2v-4" fill="none"/><rect x="5" y="7" width="14" height="10" rx="2"/><path d="M5 10h14m-4 4h1"/></svg>Pay Here</button>
       </div>
       <div class="field" id="rawContentField">
         <div class="link-heading">
@@ -1153,7 +1170,7 @@
       </details>
       <p class="content-feedback" id="contentFeedback" role="status" hidden></p>
         <div class="content-actions">
-          <button class="mini-btn" id="addQrBtn"><i data-lucide="plus"></i> Add another QR</button>
+          <button class="mini-btn" id="addQrBtn" aria-label="Add another QR"><i data-lucide="plus"></i><span>Add <span class="secondary-word">another </span>QR</span></button>
           <span style="flex:1"></span>
           <button class="btn primary" id="generateBtn">Customize design <i data-lucide="arrow-right"></i></button>
         </div>
@@ -1183,7 +1200,7 @@
       <div class="panel-title">Customize design</div>
       <div class="design-tabs"><button data-nav="style" aria-pressed="true">QR style</button><button data-nav="scene" aria-pressed="false">Artboard</button></div>
       <div class="theme-head">Looks<button id="mobileShuffle" class="tool"><i data-lucide="shuffle"></i>Shuffle</button></div>
-      <div class="looks" id="looksStrip" aria-label="Theme slider" role="listbox"></div>
+      <div class="looks" id="looksStrip" aria-label="Design looks" role="listbox"></div>
       <div class="shape-row">
         <span class="clabel" id="dotLabel">Module shape</span>
         <div class="mini-presets" id="dotPresets" aria-labelledby="dotLabel"></div>
@@ -1296,9 +1313,9 @@
       <div class="crow">
         <span class="clabel">Logo</span>
         <div class="logo-mini">
-          <div class="logo-prev" id="logoPrev">—</div>
-          <button class="mini-btn" id="logoBtn">Upload</button>
-          <button class="mini-btn ghost" id="logoClear" aria-label="Remove logo">✕</button>
+          <div class="logo-prev" id="logoPrev" hidden>—</div>
+          <button class="mini-btn" id="logoBtn"><i data-lucide="image-plus"></i>Upload</button>
+          <button class="mini-btn ghost" id="logoClear" aria-label="Remove logo" hidden><i data-lucide="x"></i></button>
           <input type="file" id="logoInput" accept="image/*" hidden />
         </div>
       </div>
@@ -1339,6 +1356,7 @@
           <button class="tool" id="undoBtn" aria-label="Undo" title="Undo" disabled><i data-lucide="undo-2"></i></button>
           <button class="tool" id="redoBtn" aria-label="Redo" title="Redo" disabled><i data-lucide="redo-2"></i></button>
         </div>
+        <button class="tool" data-gallery id="mobileLooks"><i data-lucide="layout-grid"></i>Looks</button>
         <div id="canvasTools">
           <button class="tool" id="quickText"><i data-lucide="type"></i>Text</button>
           <button class="tool" id="quickSticker"><i data-lucide="sticker"></i>Sticker</button>
@@ -1354,6 +1372,7 @@
       </div>
       <div class="preview-footer"><span id="destinationSummary"></span><span id="previewFormat"></span></div>
       <div class="theme-dock">
+        <button class="tool" id="allLooks" data-gallery><i data-lucide="layout-grid"></i>All looks</button>
         <button class="tool" id="shuffleBtn" aria-label="Shuffle look" title="Shuffle look"><i data-lucide="shuffle"></i><span>Shuffle</span></button>
         <span class="vr"></span>
         <button class="tool" id="looksPrev" aria-label="Previous looks"><i data-lucide="chevron-left"></i></button>
@@ -1387,7 +1406,7 @@
 
 
   <div class="export-sheet" id="exportSheet">
-    <button class="sheet-close corner" id="exportClose" aria-label="Close export">✕</button>
+    <button class="sheet-close corner" id="exportClose" aria-label="Close export"><i data-lucide="x"></i></button>
     <div class="steps" aria-hidden="true">
       <span class="step" data-step="content"></span>
       <span class="step" data-step="style"></span>
@@ -1577,7 +1596,7 @@
     cornerType: "extra-rounded",
     fg: "#123e2e",
     base: "#ffffff", /* the card under the QR */
-    bg: "#ffda55",
+    bg: "#ffda4a",
     outline: "#123e2e",
     outlineW: 4,     /* 0 = no outline */
     capColor: "#123e2e",
@@ -1593,7 +1612,7 @@
     logo: undefined,
     format: "square",
     sceneBg: "gradient",
-    texture: "orchard",
+    texture: "tropika",
     qrScale: 0.58,
     pos: "center",
     caption: "SCAN ME",
@@ -1702,8 +1721,8 @@
     const b = Math.min(255, Math.max(0, (n & 255) + amt));
     return `rgb(${r},${g},${b})`;
   }
-  function bgLum() {
-    const n = parseInt(state.bg.slice(1), 16);
+  function bgLum(bg = state.bg) {
+    const n = parseInt(bg.slice(1), 16);
     return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
   }
   function cardColor() {
@@ -1722,7 +1741,7 @@
   // ================= Background textures =================
   const STAR = "M16 4.9L19.39 8.2L24.1 7.85L24.57 12.55L28.41 15.31L25.75 19.22L26.91 23.8L22.36 25.08L20.31 29.34L16 27.4L11.69 29.34L9.64 25.08L5.09 23.8L6.25 19.22L3.59 15.31L7.43 12.55L7.9 7.85L12.61 8.2Z";
   const TEXTURE_NAMES = {
-    none: "None", orchard: "Orchard", durians: "Durians", topo: "Topography", dots: "Dots", grid: "Grid",
+    none: "None", tropika: "Tropika", bunga: "Bunga", malam: "Malam", orchard: "Orchard", durians: "Durians", topo: "Topography", dots: "Dots", grid: "Grid",
     stripes: "Stripes", waves: "Waves", crosses: "Crosses", spikes: "Spikes", leaves: "Leaves", hex: "Hexagons",
   };
   // All decorative shapes are original, normalized to a 500-unit square.
@@ -1749,7 +1768,8 @@
   ];
   const starburst = [[sunlit, "M0 -16Q2 -2 13 0Q2 2 0 16Q-2 2 -13 0Q-2 -2 0 -16Z"]];
   const seed = [["#dc9622","M-3 -4q3 -2 6 1q2 5 -2 7q-6 0 -4 -8Z"]];
-  function orchard(W, H, ctx) {
+  function frameArt(key, W, H, ctx) {
+    if (key !== "orchard" && !printArt.includes(key)) return "";
     const u = Math.min(W,H)/500;
     const art = [];
     function stamp(shape, x, y, angle, scale) {
@@ -1764,6 +1784,10 @@
         } else art.push('<path d="'+d+'" fill="'+fill+'"'+(stroke ? ' stroke="'+stroke+'" stroke-width="'+width+'"' : '')+'/>');
       }
       if (ctx) ctx.restore(); else art.push("</g>");
+    }
+    if (key !== "orchard") {
+      printArt.paint(key, W/u, H/u, stamp);
+      return art.join("");
     }
     stamp(sprig, -0.1, -12, 205, 1.8);
     stamp(sprig, 0, 8, 21, 1.8);
@@ -1846,15 +1870,15 @@
       { d: "M0 29L10 23M48 23L58 29M29 51V58" }] },
   };
   const textureCache = new Map();
-  function textureTileCanvas(key) {
-    const cacheKey = key + (bgLum() < 140 ? ":dark" : ":light");
+  function textureTileCanvas(key, bg = state.bg) {
+    const cacheKey = key + (bgLum(bg) < 140 ? ":dark" : ":light");
     if (textureCache.has(cacheKey)) return textureCache.get(cacheKey);
     const t = TEX_TILES[key];
     if (!t) return null;
     const c = document.createElement("canvas");
     c.width = c.height = t.s;
     const x = c.getContext("2d");
-    const ink = bgLum() < 140 ? "rgba(255,255,255,0.12)" : "rgba(32,33,36,0.055)";
+    const ink = bgLum(bg) < 140 ? "rgba(255,255,255,0.12)" : "rgba(32,33,36,0.055)";
     x.strokeStyle = ink; x.fillStyle = ink;
     x.lineWidth = t.lw || 1.5;
     x.lineJoin = t.join || "miter";
@@ -1990,14 +2014,14 @@
   // clamps the QR group so cards + caption can never overflow the canvas.
   // Multi-code artboards lay the cards in a row (wide) or a column (tall);
   // x/y keep pointing at the first card for single-minded callers.
-  function sceneLayout(W, H, batch) {
-    const n = batch ? 1 : 1 + state.extra.length;
+  function sceneLayout(W, H, batch, design = state) {
+    const n = batch ? 1 : 1 + design.extra.length;
     const u = Math.min(W, H);
-    const cap = (batch ? batch.caption : state.caption).trim();
-    const capGap = cap ? u * (.033 + state.capSize / 1000) : 0;
+    const cap = (batch ? batch.caption : design.caption).trim();
+    const capGap = cap ? u * (.033 + design.capSize / 1000) : 0;
     const row = W >= H; // orientation follows the artboard
     // qrScale maps 0→1 across the range that actually fits this artboard.
-    const t = (state.qrScale - 0.35) / 0.45;
+    const t = (design.qrScale - 0.35) / 0.45;
     let qsMax = Math.min(((H - capGap) / 1.2), W / 1.2) * 0.98;
     if (n > 1) { // n cards + 6%-of-card gaps must fit the long axis
       const span = row ? W : (H - capGap);
@@ -2012,15 +2036,15 @@
     const groupH = row ? cardSize : n * cardSize + (n - 1) * gap;
     const gx = (W - groupW) / 2;
     let gy;
-    if (state.pos === "top") gy = H * 0.12;
-    else if (state.pos === "bottom") gy = H - groupH - capGap - H * 0.12;
+    if (design.pos === "top") gy = H * 0.12;
+    else if (design.pos === "bottom") gy = H - groupH - capGap - H * 0.12;
     else gy = (H - groupH - capGap) / 2;
     gy = Math.max(H * 0.01, Math.min(gy, H - groupH - capGap - H * 0.01));
     const cards = Array.from({ length: n }, (_, i) => ({
       x: row ? gx + i * (cardSize + gap) : gx,
       y: row ? gy : gy + i * (cardSize + gap),
     }));
-    const positions = batch && state.extra.length ? [] : state.qrPos;
+    const positions = batch && design.extra.length ? [] : design.qrPos;
     positions.slice(0, n).forEach((p, i) => {
       if (!p || typeof p.x !== "number" || typeof p.y !== "number") return;
       const half = cardSize / 2;
@@ -2033,24 +2057,44 @@
     return { u, qs, pad, cardSize, capGap, x: cards[0].x, y: cards[0].y, cap, cards, gy: minY, groupH: maxY - minY };
   }
 
+  // Three brush strokes either side of a short title. Keep long captions clear.
+  function titleRays(W, u, width, center, color, ctx) {
+    const k = u / 500;
+    if (width + 210*k > W) return "";
+    const lines = "M1-5L10-11M4 0L17-1M1 5L10 10";
+    let svg = "";
+    for (const side of [-1,1]) {
+      const x = W/2 + side*(width/2 + 10*k);
+      if (ctx) {
+        ctx.save(); ctx.translate(x,center); ctx.scale(k*side,k);
+        ctx.lineWidth = 3.4; ctx.lineCap = "round"; ctx.strokeStyle = color;
+        ctx.stroke(new Path2D(lines)); ctx.restore();
+      } else {
+        svg += '<path d="'+lines+'" transform="translate('+x+' '+center+') scale('+(side*k)+' '+k+')" fill="none" stroke="'+color+'" stroke-width="3.4" stroke-linecap="round"/>';
+      }
+    }
+    return svg;
+  }
+  const titleWeight = design => printArt.includes(design.texture) && design.capFont === "Urbanist" ? 900 : 700;
+
   // Preview and exports paint the same complete scene inside the artboard.
   // Workspace chrome never takes on the design's background or texture.
-  function drawScene(ctx, W, H, qrImage, paintBg = true, texImg = null, liveFx = false, batch) {
+  function drawScene(ctx, W, H, qrImage, paintBg = true, texImg = null, liveFx = false, batch, design = state) {
     if (paintBg) {
-      if (state.sceneBg === "solid") {
-        ctx.fillStyle = state.bg;
+      if (design.sceneBg === "solid") {
+        ctx.fillStyle = design.bg;
         ctx.fillRect(0, 0, W, H);
       } else {
-        const blend = state.sceneBg === "blend";
+        const blend = design.sceneBg === "blend";
         const g = ctx.createLinearGradient(0, 0, blend ? W : 0, H);
-        g.addColorStop(0, blend ? state.bg : shade(state.bg, 14));
-        g.addColorStop(1, blend ? state.gradientEnd : shade(state.bg, -14));
+        g.addColorStop(0, blend ? design.bg : shade(design.bg, 14));
+        g.addColorStop(1, blend ? design.gradientEnd : shade(design.bg, -14));
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
       }
       ctx.save();
-      ctx.globalAlpha = state.textureOpacity / 100;
-      if (state.texture === "orchard") orchard(W,H,ctx);
+      ctx.globalAlpha = design.textureOpacity / 100;
+      frameArt(design.texture,W,H,ctx);
       if (texImg && texImg.width) {
         const p = ctx.createPattern(texImg, "repeat");
         if (p) {
@@ -2067,7 +2111,7 @@
       ctx.clearRect(0, 0, W, H);
     }
 
-    const { u, qs, pad, cardSize, capGap, cap, cards, gy, groupH } = sceneLayout(W, H, batch);
+    const { u, qs, pad, cardSize, capGap, cap, cards, gy, groupH } = sceneLayout(W, H, batch, design);
     const imgs = Array.isArray(qrImage) ? qrImage : [qrImage];
 
     const capture = ctx.canvas === canvas; // preview pass → refresh the selection hit rects
@@ -2076,14 +2120,14 @@
     cards.forEach((c, i) => {
       // the one layer per code: a clean rounded square
       ctx.save();
-      ctx.fillStyle = cardColor();
-      roundRectPath(ctx, c.x, c.y, cardSize, cardSize, cardSize * state.cardRadius / 100);
+      ctx.fillStyle = design.base;
+      roundRectPath(ctx, c.x, c.y, cardSize, cardSize, cardSize * design.cardRadius / 100);
       ctx.fill();
-      if (state.outlineW > 0) {
-        const lw = cardSize * 0.0045 * state.outlineW;
-        ctx.strokeStyle = state.outline;
+      if (design.outlineW > 0) {
+        const lw = cardSize * 0.0045 * design.outlineW;
+        ctx.strokeStyle = design.outline;
         ctx.lineWidth = lw;
-        roundRectPath(ctx, c.x + lw / 2, c.y + lw / 2, cardSize - lw, cardSize - lw, Math.max(0, cardSize * state.cardRadius / 100 - lw / 2));
+        roundRectPath(ctx, c.x + lw / 2, c.y + lw / 2, cardSize - lw, cardSize - lw, Math.max(0, cardSize * design.cardRadius / 100 - lw / 2));
         ctx.stroke();
       }
       ctx.restore();
@@ -2099,22 +2143,28 @@
     const hideCap = capture && editing && editing.kind === "caption"; // being edited inline
     if (cap) {
       ctx.save();
-      ctx.fillStyle = state.capColor;
+      ctx.fillStyle = design.capColor;
       ctx.textAlign = "center";
-      let fs = Math.round(u * state.capSize / 1000);
-      const fontFor = (px) => `700 ${px}px "${state.capFont}", Urbanist, 'Open Sans', -apple-system, Arial, sans-serif`;
+      let fs = Math.round(u * design.capSize / 1000);
+      const fontFor = (px) => `${titleWeight(design)} ${px}px "${design.capFont}", Urbanist, 'Open Sans', -apple-system, Arial, sans-serif`;
       ctx.font = fontFor(fs);
       try { ctx.letterSpacing = `${u * 0.008}px`; } catch (e) {}
       let tw = ctx.measureText(cap).width;
       if (tw > W * 0.92) { fs = Math.max(9, Math.floor(fs * (W * 0.92) / tw)); ctx.font = fontFor(fs); tw = ctx.measureText(cap).width; }
       const capY = gy + groupH + capGap; // under the whole group, not just card one
-      if (!hideCap) ctx.fillText(cap, W / 2, capY);
+      if (!hideCap) {
+        ctx.fillText(cap, W / 2, capY);
+        if (printArt.includes(design.texture)) {
+          ctx.globalAlpha = design.textureOpacity / 100;
+          titleRays(W,u,tw,capY-fs*.35,design.capColor,ctx);
+        }
+      }
       if (capture) hitRects.caption = { x: W / 2 - tw / 2, y: capY - fs, w: tw, h: fs * 1.25, fs };
       ctx.restore();
     }
 
     // free text items — the user's own words, anywhere on the artboard
-    state.texts.forEach((it, i) => {
+    design.texts.forEach((it, i) => {
       ctx.save();
       ctx.fillStyle = it.c;
       ctx.textAlign = "center";
@@ -2129,7 +2179,7 @@
     });
 
     // stickers — Lucide icons (tinted sprites) and emoji, anywhere on the artboard
-    state.stickers.forEach((st, i) => {
+    design.stickers.forEach((st, i) => {
       const sz = u * st.s;
       const cx2 = st.x * W, cy2 = st.y * H;
       if (st.t === "emoji") {
@@ -2176,14 +2226,14 @@
     if (previewFrame !== null) return;
     previewFrame = requestAnimationFrame(() => { previewFrame = null; drawPreview(); });
   }
-  function drawPreview() {
+  function drawPreview(checkScan = true) {
     fitPreview();
     applyPageBg();
     drawScene(ctx, canvas.width, canvas.height, qrImgs, true, textureTileCanvas(state.texture), true);
     drawSelection();
     positionMiniBar(); // the mini toolbar follows its selection
     updateDestinationSummary();
-    scheduleScanCheck(); // one decode after the visual changes settle
+    if (checkScan) scheduleScanCheck(); // switching panels leaves the design unchanged
   }
 
   // ---- click-to-select: caption, text items and (multi-code) QR cards get a
@@ -2295,9 +2345,9 @@
     }
     wasStudio = isStudio();
     wasMobile = mobile;
-    placeLooks(); // controls hop between mobile sheets and the studio sidebar
+    placeLooks(); requestAnimationFrame(revealLook); // controls hop between mobile sheets and the studio sidebar
     if (!document.body.classList.contains("embed")) openSheet(openPanel || "content");
-    drawPreview();
+    else drawPreview(false);
   });
 
   // ================= Design-as-URL =================
@@ -2970,7 +3020,7 @@
     const b = $("scanBadge");
     const ok = results.every(Boolean);
     const failed = results.map((pass,i) => pass ? null : i+1).filter(Boolean).join(", ");
-    b.textContent = ok ? (results.length > 1 ? "✓ Scans · " + results.length + "/" + results.length : "✓ Scans") :
+    b.textContent = ok ? (results.length > 1 ? "Scans · " + results.length + "/" + results.length : "Scans") :
       (results.length > 1 ? "Check QR " + failed : "May not scan");
     $("renderStatus").textContent = ok ? "Ready to export" : "Check your QR";
     b.classList.toggle("warn", !ok);
@@ -3309,11 +3359,16 @@
     };
   }
   $("recenter").onclick = () => { state.qrPos = []; sel = null; update(false); };
+  const sliders = [...document.querySelectorAll(".crow input[type=range]")];
   function syncAdjustments() {
     for (const key of adjustments) {
       const value = Math.round(state[key] * (key === "qrScale" ? 100 : 1));
       $(key).value = value;
       $(key+"Val").textContent = key === "capSize" ? (value / 10) + "%" : value + "%";
+    }
+    for (const slider of sliders) {
+      const progress = (+slider.value - +slider.min) / (+slider.max - +slider.min);
+      slider.style.setProperty("--progress",progress*100+"%");
     }
     $("recenter").hidden = !state.qrPos.some(Boolean);
     $("logoSize").parentElement.hidden = !state.logo;
@@ -3424,7 +3479,8 @@
 
   // logo — corners rounded to match the QR design language
   function paintLogo() {
-    $("logoPrev").textContent = "—";
+    $("logoPrev").hidden = $("logoClear").hidden = !state.logo;
+    $("logoPrev").replaceChildren();
     if (!state.logo) return;
     const image = new Image();
     image.alt = "Center logo";
@@ -3912,6 +3968,9 @@
   // caption, even a center logo. Every one is contrast-checked scannable.
   // Addressable by name via ?look= (and legacy ?theme=).
   const LOOKS = [
+    { name: "tropika", fg: "#123e2e", base: "#ffffff", bg: "#ffda4a", out: "#123e2e", tex: "tropika" },
+    { name: "bunga", fg: "#641737", base: "#fff9f2", bg: "#ffc3ce", out: "#982946", tex: "bunga", corner: "dot" },
+    { name: "malam", fg: "#23204d", base: "#fffaec", bg: "#292757", out: "#a399ff", capc: "#ffe39b", tex: "malam", dot: "extra-rounded" },
     { name: "orchard", fg: "#123e2e", base: "#ffffff", bg: "#ffda55", out: "#123e2e", tex: "orchard" },
     // the original twelve — palette looks, caption stays default
     { name: "durian",    fg: "#18181b", base: "#ffffff", bg: "#F4F4EF", out: "#18181b", tex: "waves" },
@@ -3939,13 +3998,13 @@
   // smart takeover: a look dresses the caption/font/logo only while the user
   // hasn't set their own — one custom edit and looks become visuals-only
   const custom = { caption: false, capFont: false, logo: false };
-  let currentLook = "orchard"; // last applied look — coarse analytics context only
+  let currentLook = "tropika"; // last applied look — coarse analytics context only
   function syncThemeUI(name = currentLook) {
     currentLook = name;
-    document.querySelectorAll("#looksStrip .look").forEach((b) => {
+    document.querySelectorAll("#looksStrip .look, #lookGrid .look").forEach((b) => {
       const active = b.dataset.theme === name;
       b.classList.toggle("active", active);
-      b.setAttribute("aria-selected", active ? "true" : "false");
+      b.setAttribute(b.hasAttribute("role") ? "aria-selected" : "aria-pressed", String(active));
     });
   }
   function lookState(t) { // pure state mutation — safe at boot, before UI sync
@@ -4010,13 +4069,11 @@
     $("styleFeedback").textContent = "Saved style applied. Your content and layout stay yours.";
   });
   if (readSavedStyle()) { $("useStyle").disabled = false; $("styleFeedback").textContent = "Your saved style is ready to apply."; }
-  let lastTheme = -1;
   function doShuffle() {
     let i;
-    do { i = Math.floor(Math.random() * LOOKS.length); } while (i === lastTheme);
-    lastTheme = i;
+    do { i = Math.floor(Math.random() * LOOKS.length); } while (LOOKS[i].name === currentLook);
     applyLook(LOOKS[i]);
-    $("looksStrip").querySelector(".look.active")?.scrollIntoView({block:"nearest",inline:"nearest"});
+    revealLook();
     if (REDUCED_MOTION.matches) return;
     canvas.classList.add("shaking");
     canvas.addEventListener("animationend", () => canvas.classList.remove("shaking"), { once: true });
@@ -4063,83 +4120,112 @@
     });
   });
 
-  // ---- Theme slider: mini design thumbnails, tap to wear the whole look
-  // fixed module positions (x, y) inside the mini card — eye region kept clear
-  const THUMB_MODS = [
-    [60, 33], [72, 35], [66, 45], [33, 60], [44, 66],
-    [58, 57], [73, 60], [36, 74], [52, 75], [69, 73],
-  ];
-  function lookThumb(t) {
+  // Poster miniatures use the print renderer. The small, illustrative symbol
+  // keeps a camera aimed at the artboard from detecting a second destination.
+  function sampleSymbol(t) {
     const c = document.createElement("canvas");
-    c.width = c.height = 112;
+    c.width = c.height = 170;
     const x = c.getContext("2d");
-    x.fillStyle = t.bg;
-    x.fillRect(0, 0, 112, 112);
-    if (t.tex === "orchard") orchard(112,112,x);
-    if (t.tex !== "orchard") {
-      const tile = textureTileCanvas(t.tex);
-      if (tile) {
-        x.save(); x.scale(.32,.32);
-        x.fillStyle = x.createPattern(tile,"repeat"); x.fillRect(0,0,350,350); x.restore();
-      }
-    }
-    // mini card
-    roundRectPath(x, 22, 22, 68, 68, 16);
-    x.fillStyle = t.base;
-    x.fill();
-    x.strokeStyle = t.out;
-    x.lineWidth = 4;
-    roundRectPath(x, 24, 24, 64, 64, 14);
-    x.stroke();
-    // finder eye drawn in the look's corner style
-    const corner = t.corner || "extra-rounded";
-    const eyeR = { "extra-rounded": 7, dot: 11, square: 1.5 }[corner];
-    x.strokeStyle = t.fg;
     x.fillStyle = t.fg;
-    x.lineWidth = 4;
-    roundRectPath(x, 33, 33, 22, 22, eyeR);
-    x.stroke();
-    if (corner === "dot") { x.beginPath(); x.arc(44, 44, 4.5, 0, 7); x.fill(); }
-    else { roundRectPath(x, 40, 40, 8, 8, corner === "square" ? 1 : 4); x.fill(); }
-    // modules in the look's dot shape
-    const m = 8, dot = t.dot || "rounded";
-    THUMB_MODS.forEach(([px, py]) => {
-      if (dot === "dots") { x.beginPath(); x.arc(px + m / 2, py + m / 2, m / 2, 0, 7); }
-      else roundRectPath(x, px, py, m, m, dot === "square" ? 1 : 2.6);
+    const square = (left, top, size, radius, color) => {
+      roundRectPath(x,left,top,size,size,radius);
+      x.fillStyle = color;
       x.fill();
-    });
-    // looks that come with a logo wear it in the thumb too
+    };
+    const round = t.corner === "square" ? 0 : t.corner === "dot" ? 25 : 15;
+    for (const [a,b] of [[0,0],[120,0],[0,120]]) {
+      square(a,b,50,round,t.fg);
+      square(a+8,b+8,34,Math.max(0,round-8),t.base);
+      square(a+16,b+16,18,round ? 9 : 0,t.fg);
+    }
+    const pattern = [
+      "      10011","      01101","      11001","      00110","      10101","      01001",
+      "10110011010110101","11001100011000110","01110001100011010","10011100101101101",
+      "10100111010010011","      01001011100","      10011100011","      11010010110",
+      "      00110111100","      11001010101","      01010100111"
+    ];
+    pattern.forEach((row,j) => [...row].forEach((bit,i) => {
+      if (bit === "1") square(i*10,j*10,10,t.dot === "square" ? 0 : t.dot === "dots" ? 5 : 2.5,t.fg);
+    }));
     if (t.logo) {
-      roundRectPath(x, 60, 60, 24, 24, 8);
-      x.fillStyle = t.base;
-      x.fill();
-      x.font = "17px -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
-      x.textAlign = "center";
-      x.textBaseline = "middle";
-      x.fillText(t.logo, 72, 73);
+      square(60,60,50,9,t.base);
+      x.fillStyle = t.fg;
+      x.font = "38px -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
+      x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText(t.logo,85,87);
     }
     return c;
   }
-  LOOKS.forEach((t) => {
+  const gallery = $("lookGallery");
+  function lookButton(t, inGallery) {
     const b = document.createElement("button");
-    b.className = "look" + (t.name === "orchard" ? " active" : "");
+    b.className = "look";
     b.dataset.theme = t.name;
-    b.setAttribute("role", "option");
-    b.setAttribute("aria-selected", t.name === "orchard" ? "true" : "false");
-    const lbl = t.label || t.name;
-    b.setAttribute("aria-label", lbl + " look");
+    b.dataset.kind = t.cap ? "occasion" : t.tex === "orchard" || printArt.includes(t.tex) ? "illustration" : "palette";
+    const label = t.label || t.name;
+    if (!inGallery) b.setAttribute("role","option");
+    b.setAttribute("aria-label", label + " look");
     const chip = document.createElement("span");
     chip.className = "look-chip";
-    chip.appendChild(lookThumb(t));
-    const nm = document.createElement("span");
-    nm.className = "look-name";
-    nm.textContent = lbl;
-    b.append(chip, nm);
-    b.addEventListener("click", () => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 288;
+    c.setAttribute("aria-hidden","true");
+    const design = {
+      ...defaultPoster, fg:t.fg, bg:t.bg, base:t.base, texture:t.tex, outline:t.out,
+      caption:t.cap || "SCAN ME", capColor:t.capc || t.fg, capFont:t.font || "Urbanist"
+    };
+    const symbol = sampleSymbol(t);
+    const paint = () => drawScene(c.getContext("2d"),c.width,c.height,symbol,true,
+      textureTileCanvas(t.tex,t.bg),false,null,design);
+    paint();
+    if (!document.fonts.check('700 24px "'+design.capFont+'"')) ensureFont(design.capFont).then(paint);
+    chip.appendChild(c);
+    const name = document.createElement("span");
+    name.className = "look-name";
+    name.textContent = label;
+    b.append(chip,name);
+    b.onclick = () => {
+      if (inGallery) gallery.close();
       applyLook(t);
+      revealLook();
       animateGenerate(600);
-    });
-    $("looksStrip").appendChild(b);
+    };
+    return b;
+  }
+  // Capture clean defaults before restoring a draft or following an incoming link.
+  const defaultPoster = {...state, texts:[], stickers:[], qrPos:[], extra:[]};
+  $("looksStrip").append(...LOOKS.map(t => lookButton(t,false)));
+  syncThemeUI();
+  function revealLook() {
+    const strip = $("looksStrip"), active = strip.querySelector(".active");
+    if (!active || !strip.clientWidth) return;
+    const list = strip.getBoundingClientRect(), item = active.getBoundingClientRect();
+    if (item.left < list.left || item.right > list.right) {
+      strip.scrollBy({left:item.left-list.left-(list.width-item.width)/2,behavior:"instant"});
+    }
+  }
+  function filterLooks(filter) {
+    gallery.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed",b.dataset.filter === filter));
+    $("lookGrid").querySelectorAll(".look").forEach(b => b.hidden = filter !== "all" && filter !== b.dataset.kind);
+    $("lookGrid").scrollTop = 0;
+  }
+  gallery.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => filterLooks(b.dataset.filter));
+  document.querySelectorAll("[data-gallery]").forEach(trigger => trigger.onclick = () => {
+    if (!$("lookGrid").children.length) $("lookGrid").append(...LOOKS.map(t => lookButton(t,true)));
+    syncThemeUI();
+    filterLooks("all");
+    gallery.showModal();
+    $("lookGrid").querySelector(".active")?.scrollIntoView({block:"nearest"});
+  });
+  gallery.addEventListener("keydown",e => e.stopPropagation());
+  gallery.addEventListener("click",e => { if (e.target === gallery) gallery.close(); });
+  $("looksStrip").addEventListener("keydown",e => {
+    const options = [...$("looksStrip").children];
+    const i = options.indexOf(e.target);
+    const target = {ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:options.length-1}[e.key];
+    if (target === undefined || i < 0) return;
+    e.preventDefault();
+    options[(target+options.length)%options.length].focus();
   });
 
   // ================= Export =================
@@ -4600,7 +4686,7 @@
   // the same sceneLayout math the canvas exports use.
   const escXml = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const svgFontStack = (f) => `'${f}', Urbanist, 'Open Sans', -apple-system, Arial, sans-serif`;
-  const GF_URLS = { Urbanist: "Urbanist:wght@400;700" }; // on-page face still needs an @import inside a standalone SVG
+  const GF_URLS = { Urbanist: "Urbanist:wght@400;700;900" }; // on-page face still needs an @import inside a standalone SVG
   let svgMeasure = null;
   function svgTextW(text, font, ls) {
     if (!svgMeasure) svgMeasure = document.createElement("canvas").getContext("2d");
@@ -4673,7 +4759,7 @@
 
     out.push(`<rect width="${W}" height="${H}" fill="${state.sceneBg === "solid" ? state.bg : "url(#bgGrad)"}"/>`);
     if (state.texture !== "none") {
-      out.push('<g opacity="' + state.textureOpacity / 100 + '">' + (state.texture === "orchard" ? orchard(W,H) : texRect) + '</g>');
+      out.push('<g opacity="' + state.textureOpacity / 100 + '">' + (texRect || frameArt(state.texture,W,H)) + '</g>');
     }
 
     const r = cardSize * state.cardRadius / 100;
@@ -4689,10 +4775,13 @@
     const ls = u * 0.008;
     if (cap) {
       let fs = Math.round(u * state.capSize / 1000);
-      const fontFor = (px) => `700 ${px}px "${state.capFont}", Urbanist, 'Open Sans', -apple-system, Arial, sans-serif`;
+      const fontFor = (px) => `${titleWeight(state)} ${px}px "${state.capFont}", Urbanist, 'Open Sans', -apple-system, Arial, sans-serif`;
       const tw = svgTextW(cap, fontFor(fs), ls);
       if (tw > W * 0.92) fs = Math.max(9, Math.floor(fs * (W * 0.92) / tw));
-      out.push(`<text x="${W / 2}" y="${gy + groupH + capGap}" text-anchor="middle" fill="${state.capColor}" font-weight="700" font-size="${fs}" letter-spacing="${ls}" font-family="${escXml(svgFontStack(state.capFont))}">${escXml(cap)}</text>`);
+      out.push(`<text x="${W / 2}" y="${gy + groupH + capGap}" text-anchor="middle" fill="${state.capColor}" font-weight="${titleWeight(state)}" font-size="${fs}" letter-spacing="${ls}" font-family="${escXml(svgFontStack(state.capFont))}">${escXml(cap)}</text>`);
+      if (printArt.includes(state.texture)) {
+        out.push('<g opacity="'+state.textureOpacity/100+'">'+titleRays(W,u,tw,gy+groupH+capGap-fs*.35,state.capColor)+'</g>');
+      }
     }
     state.texts.forEach((it) => {
       const fs = Math.max(9, Math.round(u * it.s));
@@ -4826,9 +4915,10 @@
     document.querySelectorAll("[data-nav]").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
     ["fmtList", "texList", "fontList", "colorPop"].forEach(id => { if ($(id)) $(id).hidden = true; });
     document.querySelector('.bottom-nav [data-nav="content"]')?.focus();
-    drawPreview();
+    drawPreview(false);
   }
   function openSheet(name) {
+    if (name === "style") requestAnimationFrame(revealLook);
     if (name === "export") syncExportSettings();
     stickerPop.hidden = true;
     if (name !== openPanel) {
@@ -4848,7 +4938,7 @@
     ["fmtList", "texList", "fontList", "colorPop"].forEach(id => { if ($(id)) $(id).hidden = true; });
     $("navBack").disabled = name === "content";
     bounceCard(name === "export" ? $("exportSheet") : $("controlsCard"));
-    drawPreview();
+    drawPreview(false);
   }
   document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => openSheet(b.dataset.nav)));
   document.addEventListener("keydown", e => {
@@ -5481,7 +5571,7 @@
   syncSheetUI(); // a restored design may boot straight into a print-sheet format
   syncGalleryUI();
   syncQrBtn(); // a shared multi-code design may already be at the 3-code cap
-  placeLooks(); // controls into the studio sidebar, or back to mobile sheets
+  placeLooks(); requestAnimationFrame(revealLook); // controls into the studio sidebar, or back to mobile sheets
   $("fontSelLabel").textContent = state.capFont;
   fontList.querySelectorAll(".fmt-row").forEach(x =>
     x.classList.toggle("active", x.dataset.font === state.capFont));

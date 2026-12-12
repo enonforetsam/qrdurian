@@ -15,15 +15,15 @@ https://qrdurian.com/?data=<content>&look=<name>&ink=<mood>&texture=<name>&capti
 | Param | Values | Notes |
 |---|---|---|
 | `data` (or `url`) | any text ≤ 2000 chars | what the QR opens — URL, text, `WIFI:T:WPA;S:ssid;P:pass;;`, `mailto:`, `wa.me/<phone>` … |
-| `look` (or `theme`) | palette looks: `orchard` `durian` `matcha` `midnight` `ocean` `berry` `tangerine` `mono` `lavender` `sky` `sunset` `mint` `paper` · dressed looks: `kopitiam` `makan` `pay` `wifi` `wedding` `music` `receipt` `neon` | a complete design — palette, texture, ink, corners, module shape; dressed looks also bring a caption + center logo. Individual params below override it |
+| `look` (or `theme`) | illustrated looks: `tropika` `bunga` `malam` `orchard` · palette looks: `durian` `matcha` `midnight` `ocean` `berry` `tangerine` `mono` `lavender` `sky` `sunset` `mint` `paper` · dressed looks: `kopitiam` `makan` `pay` `wifi` `wedding` `music` `receipt` `neon` | a complete design — palette, texture, ink, corners, module shape; dressed looks also bring a caption + center logo. Individual params below override it |
 | `ink` | `sharp` `press` `stamp` `brush` | ink rendering mood |
-| `texture` | `none` `orchard` `durians` `topo` `dots` `grid` `stripes` `waves` `crosses` `spikes` `leaves` `hex` | background pattern |
+| `texture` | `none` `tropika` `bunga` `malam` `orchard` `durians` `topo` `dots` `grid` `stripes` `waves` `crosses` `spikes` `leaves` `hex` | background pattern |
 | `caption` | text ≤ 80 chars | shown under the code (empty hides it) |
 | `fg` | 6-digit hex, `#` optional | ink color of the modules |
 | `base` | hex | the rounded card behind the code |
 | `bg` | hex | page / scene background (also drives light/dark chrome) |
 | `outline` | hex | QR outline ring color |
-| `outlinew` | 0–10 | outline thickness (0 = none, 4 on Orchard, 7 on legacy data links) |
+| `outlinew` | 0–10 | outline thickness (0 = none, 4 on new designs, 7 on legacy data links) |
 | `capcolor` | hex | caption color |
 | `corner` | `rounded` `circle` `square` | finder-eye style (`extra-rounded` and `dot` accepted as aliases) |
 | `dot` | `rounded` `dots` `square` `extra-rounded` `classy` `classy-rounded` | module (data dot) shape |
@@ -72,7 +72,7 @@ https://qrdurian.com/?data=https://example.com&look=pay&format=tent
 | `a` | QR size on the artboard | number 0.35–0.8 (default 0.58) |
 | `s` | sceneBg | `gradient` `blend` `solid` |
 | `z` | format | `square` `wide` `portrait` `business` `wallpaper` `poster` `story` `sheet` `tent` `counter` |
-| `x` | texture | `none` `orchard` `durians` `topo` `dots` `grid` `stripes` `waves` `crosses` `spikes` `leaves` `hex` |
+| `x` | texture | `none` `tropika` `bunga` `malam` `orchard` `durians` `topo` `dots` `grid` `stripes` `waves` `crosses` `spikes` `leaves` `hex` |
 | `i` | ink mood | `sharp` `press` `stamp` `brush` |
 | `e` | extra QR contents | array of ≤ 2 strings ≤ 2000 chars ~ multi-code artboard (up to 3 codes total) |
 | `p` | manual QR positions | array of ≤ 3 entries, each `null` (auto layout) or `{x, y}` with 0–1 relative center ~ set by dragging a code on the canvas |

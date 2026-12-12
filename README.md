@@ -34,7 +34,7 @@ it scans; it is the gate for every change.
 
 1. **Content** has 12 tools. Start with a link, Wi-Fi, WhatsApp, contact, email, phone, SMS, event, location, social profile or plain text. Pay Here restyles a payment code from your bank. Add UTM tags to HTTP or HTTPS links without leaving the editor.
 2. **Scan QR** reads an image by upload, drop or paste. Camera scanning needs browser permission and a secure context such as HTTPS or localhost. Scanned content never opens automatically.
-3. **Design** offers 21 looks including Orchard. Mix six module shapes, four ink finishes, corner shapes, hex colors, background blends, pattern strength, logos, text and stickers. Place up to three codes per artboard. Select the scan result to check each code.
+3. **Design** offers 24 looks. Open **All looks** on desktop or **Looks** on mobile to browse illustrations, colors and occasions. Tropika, Bunga, Malam and Orchard use original vector artwork. Mix six module shapes, four ink finishes, corner shapes, hex colors, background blends, pattern strength, logos, text and stickers. Place up to three codes per artboard. Select the scan result to check each code.
 4. **Export** creates PNG, JPG, SVG or single-page raster PDF artwork in ten formats. Sheets support PNG, JPG and PDF. Choose a filename, set the longest raster side up to 4096 px or download just the selected code as transparent PNG or vector SVG. Test the actual print on a phone.
 
 ## Saving and privacy
@@ -78,7 +78,7 @@ Key invariants — **do not break these**:
 3. **Responsive panel reparenting.** `isStudio()` and the studio media query both use 1100px. `placeLooks()` moves existing controls between sidebar slots and phone sheets without replacing their nodes. `openSheet()` keeps the active section consistent across both.
 4. **Textures are defined twice on purpose.** `textureSVG()` (CSS tiles for the page) and
    `TEX_TILES` (canvas-native `Path2D` for exports) mirror each other — SVG images taint the
-   canvas on iOS Safari and break `toBlob`. Keep the two renderers in sync. Orchard shares one set of vector paths between them.
+   canvas on iOS Safari and break `toBlob`. Keep the two renderers in sync. The illustrated frames use the same paths in both renderers. The illustrations in `illustrations.js` and Orchard use `frameArt` to paint on canvas or emit vector groups. The gallery uses the same scene renderer with a non-scannable sample symbol so a nearby thumbnail cannot redirect the camera.
 5. **Floating dropdowns live on `<body>`.** The cards carry transforms (pop animations),
    which hijack `position: fixed` descendants — `#fmtList`/`#texList` are reparented at boot.
 

@@ -11,8 +11,9 @@ import { readFileSync, existsSync } from "node:fs";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, extname } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const CHROME = process.env.CHROME || [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium-browser", "/usr/bin/chromium",
@@ -85,7 +86,7 @@ test("every look scans", { timeout: 180_000 }, async (t) => {
       if (document.querySelectorAll('#looksStrip .look').length > 0) { clearInterval(t); res(); }
       if (++n > 100) { clearInterval(t); rej(new Error('looks strip never populated')); } }, 100); })`);
   const looks = await c.evaluate(`[...document.querySelectorAll('#looksStrip .look')].map(b => b.dataset.theme)`);
-  assert.ok(looks.length >= 19, `expected ≥19 looks, got ${looks.length}`);
+  assert.ok(looks.length >= 24, `expected ≥24 looks, got ${looks.length}`);
   const failures = [];
   for (const name of looks) {
     const badge = await c.evaluate(`new Promise((res) => {
@@ -419,4 +420,50 @@ test("mobile bulk export keeps Unicode, handles duplicate names and leaves the d
     } finally { HTMLAnchorElement.prototype.click = click; }
   })()`);
   assert.deepEqual(zip, [true, [["01-KL.png","Café, 午餐"],["02-KL.png","https://example.com/check"]],true,true]);
+});
+
+test("the look gallery previews independently and keeps the user's caption and content", {timeout:60000}, async t => {
+  const {srv,port} = await serve();
+  const {proc,ws} = await launchChrome(12000 + Math.floor(Math.random()*500));
+  const c = cdp(ws); await c.ready;
+  t.after(() => { c.close(); proc.kill(); srv.close(); });
+  await c.send("Emulation.setDeviceMetricsOverride", {mobile:true,width:390,height:844,deviceScaleFactor:1});
+  await c.send("Page.navigate", {url:"http://127.0.0.1:" + port + "/?look=orchard&caption=Kedai&data=https://example.com/menu"});
+  await c.evaluate(`new Promise((resolve,reject) => {
+    let n=0;
+    const timer=setInterval(() => {
+      if (document.querySelector("#scanBadge.show")) { clearInterval(timer); resolve(); }
+      if (++n > 150) { clearInterval(timer); reject(Error("Editor did not load")); }
+    },100);
+  })`);
+  const gallery = await c.evaluate(`(() => {
+    const initial = encodeDesign();
+    $("mobileLooks").click();
+    const dialog = $("lookGallery");
+    const active = dialog.querySelector(".active").dataset.theme;
+    const counts = {};
+    for (const button of dialog.querySelectorAll("[data-filter]")) {
+      button.click();
+      counts[button.dataset.filter] = dialog.querySelectorAll(".look:not([hidden])").length;
+    }
+    dialog.querySelector('[data-filter="illustration"]').click();
+    const intact = initial === encodeDesign();
+    dialog.querySelector('[data-theme="bunga"]').click();
+    const after = [state.texture,state.data,state.caption,dialog.open];
+    histUndo();
+    const restored = initial === encodeDesign();
+    histRedo();
+    return {active,counts,intact,after,restored,redo:state.texture};
+  })()`);
+  assert.deepEqual(gallery,{active:"orchard",counts:{all:24,illustration:4,palette:12,occasion:8},
+    intact:true,after:["bunga","https://example.com/menu","Kedai",false],restored:true,redo:"bunga"});
+  await c.send("Emulation.setDeviceMetricsOverride", {mobile:false,width:1440,height:900,deviceScaleFactor:1});
+  const desktop = await c.evaluate(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+    $("allLooks").click();
+    const grid = $("lookGrid");
+    const count = grid.querySelectorAll(".look:not([hidden])").length;
+    grid.querySelector('[data-theme="malam"]').click();
+    resolve([count,$("looksStrip").querySelector(".active").dataset.theme,state.caption,state.data]);
+  })))`);
+  assert.deepEqual(desktop,[24,"malam","Kedai","https://example.com/menu"]);
 });

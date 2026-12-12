@@ -1,8 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
-<g stroke="#153f2b" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round">
-<path d="M24 16Q19 8 11 11Q14 2 24 9L28 14" fill="#88bc4c"/>
-<path d="M25 16Q27 4 35 3L37 7Q31 8 29 16" fill="#ffd441"/>
-<path d="M32 14L39 11 40 17 46 17 45 24 50 27 46 32 48 38 41 39 39 45 33 44 28 49 24 45 17 47 15 41 8 41 9 35 3 32 7 26 4 21 11 19 12 13 19 15 22 10 27 15Z" fill="#79b743"/>
-<path d="M26 15Q9 23 15 36Q18 43 28 42Q40 40 39 29Q38 21 26 15Z" fill="#fffde5"/>
-<path d="M26 21Q16 27 20 35Q24 41 31 36Q36 31 26 21Z" fill="#ffcf27"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-67 -85 143 148" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(-10)">
+<path d="M-6-40Q1-56-6-67Q-5-71 6-72Q11-62 5-39Z" fill="#85542f" stroke="#103d30" stroke-width="5.3"/>
+<path d="M2-51Q6-82 40-72Q31-51 2-51Z" fill="#71b938" stroke="#103d30" stroke-width="5.3"/>
+<path d="M2-51Q12-63 26-66" fill="none" stroke="#103d30" stroke-width="3.7"/>
+<path d="M-2-45L7-54L14-45L25-49L27-37L38-39L38-27L49-26L45-15L55-9L49 1L57 9L49 16L53 28L42 29L42 41L31 40L27 52L17 47L10 57L1 50L-8 57L-15 48L-27 53L-31 42L-42 43L-42 31L-53 28L-49 17L-57 11L-49 2L-55-7L-46-13L-49-24L-38-25L-38-37L-27-35L-24-47L-13-42L-8-52Z" fill="#91cb3d" stroke="#103d30" stroke-width="5.7"/>
+<path d="M-50 17L-39 23Q-26 42 1 41Q41 37 43-6L49 1L54 9L47 15L50 26L40 27L40 39L30 38L26 49L16 45L9 54L1 48L-8 54L-15 46L-26 50L-30 40L-40 41L-40 30L-51 27L-47 17Z" fill="#478e36"/>
+<path d="M-46 0L-39-12L-36-9L-32-25L-25-21L-19-36L-14-29L-7-40L-5-30Q-27-14-34 7Z" fill="#c9e857"/>
+<path d="M-1-35C-14-33-40-13-36 13Q-31 43 2 42Q36 40 37 12Q36-18-1-35Z" fill="#fffbd9" stroke="#103d30" stroke-width="4.3"/>
+<path d="M0-26C-43-4-35 37 1 35C36 34 42-3 0-26Z" fill="#ffb419"/>
+<path d="M0-26C-41-5-32 31-2 30Q26 28 26 6Q24-12 0-26Z" fill="#ffdd44"/>
+<path d="M-20 0Q-17-7-11-9" fill="none" stroke="#fff9dd" stroke-width="6.5"/>
+<path d="M-15 7a3.3 4.7 0 1 0 6.6 0a3.3 4.7 0 1 0-6.6 0M9 7a3.3 4.7 0 1 0 6.6 0a3.3 4.7 0 1 0-6.6 0" fill="#103d30"/>
+<path d="M-5 13Q0 21 5 13" fill="none" stroke="#103d30" stroke-width="4.2"/>
+<path d="M-24 14a4.8 2.8 0 1 0 9.6 0a4.8 2.8 0 1 0-9.6 0M15 14a4.8 2.8 0 1 0 9.6 0a4.8 2.8 0 1 0-9.6 0" fill="#ff8871"/>
 </g></svg>
