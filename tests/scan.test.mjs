@@ -467,3 +467,52 @@ test("the look gallery previews independently and keeps the user's caption and c
   })))`);
   assert.deepEqual(desktop,[24,"malam","Kedai","https://example.com/menu"]);
 });
+
+test("app themes persist separately from artwork, saved projects and share URLs", {timeout:60000}, async t => {
+  const {srv,port} = await serve();
+  const {proc,ws} = await launchChrome(12500 + Math.floor(Math.random()*500));
+  const c = cdp(ws); await c.ready;
+  t.after(() => { c.close(); proc.kill(); srv.close(); });
+  const url = "http://127.0.0.1:"+port+"/?look=malam";
+  const ready = () => c.evaluate(`new Promise((resolve,reject) => {
+    let count=0;
+    const timer=setInterval(() => {
+      if (document.querySelector("#scanBadge.show")) { clearInterval(timer); resolve(); }
+      if (++count > 150) { clearInterval(timer); reject(Error("Editor did not load")); }
+    },100);
+  })`);
+  await c.send("Page.navigate",{url});
+  await ready();
+  const checks = await c.evaluate(`(() => {
+    const root = document.documentElement;
+    const start = [root.dataset.ui, state.texture];
+    const image = $("artboard").toDataURL();
+    const project = encodeDesign(), history = histPos;
+    $("themeBtn").click();
+    const choices = [...$("themeChoices").querySelectorAll("button")];
+    const colors = choices.map(choice => {
+      choice.click();
+      const selected = $("themeChoices").querySelectorAll('[aria-pressed="true"]');
+      if (selected.length !== 1 || selected[0] !== choice) throw Error("Wrong active theme");
+      return getComputedStyle(document.querySelector("header")).backgroundColor;
+    });
+    $("themeDialog").close();
+    drawPreview(false);
+    return [start,new Set(colors).size,root.dataset.ui,state.texture,
+      histPos===history,encodeDesign()===project,image===$("artboard").toDataURL()];
+  })()`);
+  assert.deepEqual(checks,[["durian","malam"],6,"midnight","malam",true,true,true]);
+  await c.send("Emulation.setDeviceMetricsOverride",{mobile:true,width:390,height:844,deviceScaleFactor:1});
+  await c.send("Page.navigate",{url:url.replace("malam","tropika")});
+  await ready();
+  const restored = await c.evaluate(`(() => {
+    const root = document.documentElement;
+    const theme = root.dataset.ui, scheme = getComputedStyle(root).colorScheme;
+    $("themeBtn").click();
+    const box = $("themeDialog").getBoundingClientRect();
+    $("themeDialog").querySelector('[data-palette="linen"]').click();
+    return [theme,scheme,state.texture,box.left>=0 && box.right<=innerWidth,
+      root.dataset.ui,localStorage.getItem("qrd_ui_theme"),root.scrollWidth<=innerWidth];
+  })()`);
+  assert.deepEqual(restored,["midnight","dark","tropika",true,"linen","linen",true]);
+});

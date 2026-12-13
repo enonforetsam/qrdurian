@@ -37,6 +37,8 @@ it scans; it is the gate for every change.
 3. **Design** offers 24 looks. Open **All looks** on desktop or **Looks** on mobile to browse illustrations, colors and occasions. Tropika, Bunga, Malam and Orchard use original vector artwork. Mix six module shapes, four ink finishes, corner shapes, hex colors, background blends, pattern strength, logos, text and stickers. Place up to three codes per artboard. Select the scan result to check each code.
 4. **Export** creates PNG, JPG, SVG or single-page raster PDF artwork in ten formats. Sheets support PNG, JPG and PDF. Choose a filename, set the longest raster side up to 4096 px or download just the selected code as transparent PNG or vector SVG. Test the actual print on a phone.
 
+Use **Theme** in the header (the color wheel on phones) to choose Durian, Lagoon, Roselle, Iris, Linen or Midnight. The editor remembers this preference in this browser. Pick **Looks** to change the QR artwork itself.
+
 ## Saving and privacy
 
 The active draft autosaves in localStorage and includes incomplete fields. **Save** or **Cmd/Ctrl+S** creates a named checkpoint in IndexedDB. Use **My designs** to search, open, duplicate, rename or delete a design. Named saves and the working draft are separate. Clearing browser data can erase both. Private browsing or low disk space can limit local storage.

@@ -1,7 +1,7 @@
 /* Bulk export runs inside a native modal so work on the artboard stays put. */
 #batchDialog {
   --batch-pad: var(--space-6);
-  --batch-error: #a13819;
+  --batch-error: var(--danger);
   color: var(--text); background: var(--surface); border: 1px solid var(--border);
   border-radius: 20px; padding: var(--batch-pad); padding-top: var(--space-4);
   width: min(510px, calc(100vw - 24px)); max-width: none; margin: auto;

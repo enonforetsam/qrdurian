@@ -3,15 +3,16 @@ version: alpha
 name: QR Durian Studio
 description: A browser-based QR designer for people making signs, labels and digital artwork.
 colors:
-  background: "#f1f5ee"
-  surface: "#ffffff"
-  on-surface: "#132f27"
-  muted: "#586760"
-  primary: "#105740"
+  background: "#eef4ea"
+  surface: "#fffefa"
+  on-surface: "#15342e"
+  muted: "#51655e"
+  primary: "#0c654c"
   on-primary: "#ffffff"
-  success: "#176944"
-  warning: "#894209"
-  durian: "#ffda4a"
+  success: "#155b41"
+  warning: "#864412"
+  header: "#0a4036"
+  durian: "#ffda50"
 typography:
   headline-lg: {fontFamily: Urbanist, fontSize: 26px, fontWeight: 830, lineHeight: 1.15}
   body-md: {fontFamily: Open Sans, fontSize: 16px, fontWeight: 400, lineHeight: 1.5}
@@ -27,7 +28,9 @@ The editor makes scan-ready artwork with a Malaysian identity. Tropika frames th
 
 ## Colors
 
-Keep forest green for actions, white for panels and pale mint for active controls. Use small two-tone pictograms for the content types. Give the artwork the largest fields of saturated color. The editor stays readable when the artboard switches from light to dark.
+The default Durian palette pairs a deep forest header with a warm yellow Export button, ivory controls and a mint workspace. Use two tones of the active palette for content icons and reserve green for a successful scan. Add a check to selected controls so the state remains clear without color.
+
+The header theme picker offers Durian, Lagoon, Roselle, Iris, Linen and Midnight. The interface reads `data-ui` from the root, and its miniature previews share the palettes in `themes.css`. Keep the browser preference separate from `data-theme` and the artwork colors. It stays out of shared links, project history and exports. Check contrast on the light and dark surfaces whenever a token changes.
 
 ## Typography
 

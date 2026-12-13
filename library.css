@@ -1,6 +1,6 @@
 /* Checkpoints share native dialogs and the editor palette. */
 .project-dialog {
-  --project-error: #a13819;
+  --project-error: var(--danger);
   --project-pad: var(--space-6);
   width: min(520px, calc(100vw - 24px));
   max-width: none;
@@ -41,7 +41,7 @@
 #projectName { display: block; margin-top: var(--space-2); font-weight: 400; }
 #projectBackup, #librarySave { width: 100%; margin-top: var(--space-4); }
 #libraryNote { margin-top: var(--space-4); padding: var(--space-4); background: var(--bg); border-radius: 10px; }
-#libraryNote.failed, #projectError, #saveStatus.failed { color: var(--project-error, #a13819); }
+#libraryNote.failed, #projectError, #saveStatus.failed { color: var(--danger); }
 #projectSearch { margin: var(--space-4) 0 var(--space-2); }
 #projectList { max-height: 44dvh; overflow-y: auto; scrollbar-width: thin; }
 #projectList article { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) 0; }
