@@ -100,6 +100,22 @@ test("every look scans", { timeout: 180_000 }, async (t) => {
         if (++n > 80) { clearInterval(t); res('(no badge after 8s)'); } }, 100); })`);
     if (!/Scans/.test(badge) || /May not/.test(badge)) failures.push(`${name}: ${badge}`);
   }
+  // Check full 600 px posters for every additional illustration. Use the
+  // production renderer directly to avoid a debounce delay for every preset.
+  const posters = await c.evaluate(`(async()=>{
+    await loadJsQR();
+    await Promise.all(Object.keys(FONT_DEFS).map(ensureFont));
+    const failed=[];
+    for (const t of collection.looks) {
+      lookState(t);
+      const c=await renderDesignCanvas(600,600);
+      const img=c.getContext("2d").getImageData(0,0,600,600);
+      if(jsQR(img.data,600,600)?.data!==state.data) failed.push(t.name);
+    }
+    return {count:collection.looks.length,failed};
+  })()`);
+  assert.ok(posters.count>=84);
+  failures.push(...posters.failed);
   assert.deepEqual(failures, [], "looks that did not scan:\n" + failures.join("\n"));
 });
 
@@ -455,7 +471,7 @@ test("the look gallery previews independently and keeps the user's caption and c
     histRedo();
     return {active,counts,intact,after,restored,redo:state.texture};
   })()`);
-  assert.deepEqual(gallery,{active:"orchard",counts:{all:24,illustration:4,palette:12,occasion:8},
+  assert.deepEqual(gallery,{active:"orchard",counts:{all:108,illustration:88,palette:12,occasion:8},
     intact:true,after:["bunga","https://example.com/menu","Kedai",false],restored:true,redo:"bunga"});
   await c.send("Emulation.setDeviceMetricsOverride", {mobile:false,width:1440,height:900,deviceScaleFactor:1});
   const desktop = await c.evaluate(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -465,7 +481,7 @@ test("the look gallery previews independently and keeps the user's caption and c
     grid.querySelector('[data-theme="malam"]').click();
     resolve([count,$("looksStrip").querySelector(".active").dataset.theme,state.caption,state.data]);
   })))`);
-  assert.deepEqual(desktop,[24,"malam","Kedai","https://example.com/menu"]);
+  assert.deepEqual(desktop,[108,"malam","Kedai","https://example.com/menu"]);
 });
 
 test("app themes persist separately from artwork, saved projects and share URLs", {timeout:60000}, async t => {
@@ -515,4 +531,92 @@ test("app themes persist separately from artwork, saved projects and share URLs"
       root.dataset.ui,localStorage.getItem("qrd_ui_theme"),root.scrollWidth<=innerWidth];
   })()`);
   assert.deepEqual(restored,["midnight","dark","tropika",true,"linen","linen",true]);
+});
+
+// Exercise the shipped files from a real origin. Going offline must leave both
+// the gallery and lazy-loaded PDF reader available, without caching QR data.
+test("offline tools, editable layers and collection exports", {timeout:90_000}, async t=>{
+  const {srv,port}=await serve();
+  const {proc,ws}=await launchChrome(14800+Math.floor(Math.random()*500));
+  const c=cdp(ws); await c.ready;
+  t.after(()=>{c.close();proc.kill();srv.close();});
+  const url="http://127.0.0.1:"+port+"/";
+  const ready=`new Promise((resolve,reject)=>{
+    let tries=0;
+    const timer=setInterval(()=>{
+      if(window.openStudio && !qrPending && qrImgs[0]) {clearInterval(timer);resolve(true);}
+      else if(++tries>150){clearInterval(timer);reject(Error("No rendered design"));}
+    },100);
+  })`;
+  await c.send("Page.navigate",{url});
+  await c.evaluate(ready);
+  await c.evaluate("navigator.serviceWorker.ready.then(()=>true)");
+  await c.send("Network.enable");
+  await c.send("Network.emulateNetworkConditions",{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+  await c.send("Page.navigate",{url:url+"?data=offline-check-123"});
+  await c.evaluate(ready);
+  const check=await c.evaluate(`(async()=>{
+    const delay=ms=>new Promise(r=>setTimeout(r,ms));
+    async function until(fn) {
+      for(let i=0;i<250;i++) {if(fn())return;await delay(60);}
+      throw Error("Timed out. "+$("studioMessage").textContent+" "+$("projectError").textContent);
+    }
+    const files=(await Promise.all((await caches.keys()).map(async key=>(await caches.open(key)).keys()))).flat();
+    const privateFile=files.some(f=>f.url.includes("?")||f.url.includes("/studio/")||f.url.includes("/q/"));
+    openStudio("templates");
+    $("lookSubject").value="malaysia"; $("lookSubject").onchange();
+    const count=$("lookGrid").querySelectorAll(".look:not([hidden])").length;
+    $("lookGallery").close();
+    openStudio("finish");
+    await until(()=>document.querySelector("#studioBody select"));
+    const selects=$("studioBody").querySelectorAll("select");
+    selects[0].value="ribbon";
+    selects[1].value="radial";
+    selects[1].dispatchEvent(new Event("input",{bubbles:true}));
+    const press=t=>[...$("studioBody").querySelectorAll("button")].find(b=>b.textContent===t).click();
+    press("Add color"); await delay(30); press("Apply design");
+    await until(()=>!$("studioDialog").open);
+    state.texts.push({x:.2,y:.24,t:"Hello",s:.04,f:"Urbanist",c:"#123456"});
+    update(false);
+    openStudio("layers");
+    await until(()=>document.querySelector(".layer-name"));
+    document.querySelector('[aria-label="Hide · Hello"]').click();
+    await delay(60); press("Apply layers");
+    await until(()=>!$("studioDialog").open);
+    const copy=projectSnapshot();
+    const original=encodeDesign();
+    const fields=designFields(original);
+    const valid=validSnapshot(copy);
+    const bad={...fields,L:{hidden:["qr0"],order:[],locked:[]}};
+    const rejectsHidden=!SHARE_FIELDS.layers.ok(bad.L);
+    const savedBlob=saveBlob;
+    let doc,archive;
+    try {
+      saveBlob=b=>{doc=b;};
+      await exportPdf();
+      openStudio("pdf");
+      await until(()=>document.querySelector("#studioBody input[type=file]"));
+      const reader=$("studioBody").querySelector("input");
+      const transfer=new DataTransfer();
+      transfer.items.add(new File([doc],"design.pdf",{type:"application/pdf"}));
+      reader.files=transfer.files;reader.dispatchEvent(new Event("change"));
+      await until(()=>document.querySelector(".pdf-result"));
+      await until(()=>!reader.disabled);
+      const decoded=document.querySelector(".pdf-result p").textContent;
+      $("studioDialog").close();
+      $("saveBtn").click();
+      $("projectName").value="Archived copy";
+      $("projectConfirm").click();
+      await until(()=>!$("designAction").open);
+      $("libraryBtn").click();
+      await until(()=>libraryItems.length>0);
+      saveBlob=b=>{archive=b;};
+      await downloadArtwork(libraryItems);
+      const bytes=new Uint8Array(await archive.arrayBuffer());
+      return {count,privateFile,decoded,valid,rejectsHidden,frame:state.frame,gradient:state.sceneBg,
+        stops:state.gradientStops.length,hidden:state.layers.hidden,zip:[bytes[0],bytes[1]],unchanged:original===encodeDesign()};
+    } finally {saveBlob=savedBlob;}
+  })()`);
+  assert.deepEqual(check,{count:14,privateFile:false,decoded:"offline-check-123",valid:true,rejectsHidden:true,
+    frame:"ribbon",gradient:"radial",stops:1,hidden:["text0"],zip:[80,75],unchanged:true});
 });

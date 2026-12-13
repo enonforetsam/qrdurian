@@ -30,6 +30,8 @@
 <script src="vendor/qr-code-styling.js"></script>
 <script src="vendor/lucide.min.js"></script>
 <script src="illustrations.js"></script>
+<script src="collection.js"></script>
+<script src="studio-art.js"></script>
 <style>
   :root {
     --title: "Urbanist", system-ui, sans-serif;
@@ -973,6 +975,8 @@
 <link rel="stylesheet" href="batch.css">
 <link rel="stylesheet" href="library.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="tools.css">
+<link rel="stylesheet" href="connected.css">
 </head>
 <body>
   <header>
@@ -981,6 +985,7 @@
     </div>
     <span id="saveStatus" role="status"></span>
     <div class="header-actions">
+      <button class="tool" id="toolsBtn" data-studio="home" aria-label="Studio tools" title="Studio tools" aria-haspopup="dialog"><i data-lucide="blocks"></i><span>Tools</span></button>
       <button class="tool" id="themeBtn" aria-haspopup="dialog" aria-controls="themeDialog" aria-expanded="false" aria-label="App theme">
         <span class="theme-wheel" aria-hidden="true"></span><span>Theme</span>
       </button>
@@ -1015,18 +1020,36 @@
     </form>
   </dialog>
 
+  <dialog id="studioDialog" aria-labelledby="studioTitle">
+    <div class="studio-heading">
+      <button id="studioBack" aria-label="All tools"><i data-lucide="arrow-left"></i></button>
+      <h2 id="studioTitle">Studio tools</h2>
+      <button id="studioClose" aria-label="Close tools"><i data-lucide="x"></i></button>
+    </div>
+    <div id="studioBody"></div>
+    <div role="status" id="studioMessage"></div>
+  </dialog>
   <dialog id="lookGallery" aria-labelledby="lookGalleryTitle">
     <div class="look-gallery-body">
       <form method="dialog">
         <h2 id="lookGalleryTitle">Choose a look</h2>
         <button class="tool" aria-label="Close looks"><i data-lucide="x"></i></button>
       </form>
+      <div class="look-search">
+        <input type="search" id="lookSearch" aria-label="Search templates" placeholder="Search">
+        <select id="lookSubject" aria-label="Template category">
+          <option value="">Category</option><option value="malaysia">Malaysia</option>
+          <option value="food">Food &amp; cafés</option><option value="business">Business</option>
+          <option value="wedding">Weddings</option><option value="event">Events</option><option value="personal">Personal</option>
+        </select>
+      </div>
       <div class="look-categories" role="group" aria-label="Filter looks">
         <button data-filter="all">All</button>
         <button data-filter="illustration">Illustrated</button>
         <button data-filter="palette">Colors</button>
         <button data-filter="occasion">Occasions</button>
       </div>
+      <p id="noLooks" hidden>No templates match. Try a different name or category.</p>
       <div id="lookGrid"></div>
     </div>
   </dialog>
@@ -1049,7 +1072,7 @@
         <div class="sp-dock" id="slotExport"></div>
       </div>
 
-      <div class="sp-sig"><i data-lucide="shield-check"></i> Your data stays in this browser</div>
+      <div class="sp-sig"><i data-lucide="shield-check"></i> Local editing · sharing is optional</div>
     </aside>
     <button id="reopen" title="Show panel" aria-label="Show panel"><i data-lucide="panel-left-open"></i></button>
     <!-- LEFT: controls (desktop column / mobile bottom sheets) -->
@@ -1182,6 +1205,7 @@
           <span class="hint">Drop a photo here or paste a screenshot.</span>
         </button>
         <input type="file" id="qrUpload" accept="image/*" hidden>
+        <button class="mini-btn" data-studio="pdf"><i data-lucide="file-search"></i> Read QR codes from PDF</button>
         <button class="mini-btn" id="cameraBtn"><i data-lucide="camera"></i> Scan with camera</button>
         <p class="hint">Images stay on this device. Scanned links won’t open automatically.</p>
         <div class="hint" id="beautifyStatus" role="status" hidden></div>
@@ -1197,6 +1221,10 @@
       <div class="panel" data-panel="style">
       <div class="panel-title">Customize design</div>
       <div class="design-tabs"><button data-nav="style" aria-pressed="true">QR style</button><button data-nav="scene" aria-pressed="false">Artboard</button></div>
+      <div class="studio-inline">
+        <button class="mini-btn" data-studio="finish"><i data-lucide="frame"></i>Frames &amp; gradients</button>
+        <button class="mini-btn" data-studio="kits"><i data-lucide="palette"></i>Brand kit</button>
+      </div>
       <div class="theme-head">Looks<button id="mobileShuffle" class="tool"><i data-lucide="shuffle"></i>Shuffle</button></div>
       <div class="looks" id="looksStrip" aria-label="Design looks" role="listbox"></div>
       <div class="shape-row">
@@ -1255,6 +1283,10 @@
       <div class="crow adjust"><label class="clabel" for="qrScale">QR size</label>
         <input type="range" id="qrScale" min="35" max="80" />
         <output class="val" for="qrScale" id="qrScaleVal"></output></div>
+      <div class="studio-inline">
+        <button class="mini-btn" data-studio="layers"><i data-lucide="layers"></i>Layers</button>
+        <button class="mini-btn" data-studio="preview"><i data-lucide="gallery-horizontal"></i>Preview</button>
+      </div>
       <button class="mini-btn" id="recenter"><i data-lucide="scan"></i>Reset positions</button>
       <details class="saved-style"><summary>Your reusable style</summary>
         <p class="hint">Keep your colors, font and QR styling on this device.</p>
@@ -1359,6 +1391,8 @@
           <button class="tool" id="quickText"><i data-lucide="type"></i>Text</button>
           <button class="tool" id="quickSticker"><i data-lucide="sticker"></i>Sticker</button>
           <button class="tool" id="quickLogo"><i data-lucide="image-plus"></i>Logo</button>
+          <button class="tool" data-studio="layers" aria-label="Layers" title="Layers"><i data-lucide="layers"></i><span>Layers</span></button>
+          <button class="tool" data-studio="preview" aria-label="Preview on products" title="Preview on products"><i data-lucide="gallery-horizontal"></i><span>Preview</span></button>
         </div>
         <div class="preview-verdict"><span id="renderStatus" role="status">Preparing your QR…</span><button class="scan-badge" id="scanBadge" aria-live="polite" title="Scan details"></button></div></div>
       <div class="editor-section">
@@ -1506,16 +1540,36 @@
       <h2 id="libraryTitle">My designs</h2>
       <button class="project-icon" data-dismiss aria-label="Close my designs"><i data-lucide="x"></i></button>
     </div>
-    <p>Saved in this browser. Download an editable file to keep a backup or move to another device.</p>
-    <div class="project-tools">
+    <p>Saved in this browser. Back up your designs to move them between devices.</p>
+    <div class="project-tools" id="libraryTools">
       <button id="newDesign"><i data-lucide="plus"></i> New design</button>
       <button id="importDesign"><i data-lucide="folder-open"></i> Open file</button>
       <input type="file" id="designFile" accept=".json,application/json" hidden>
+      <button id="libraryBackup" hidden><i data-lucide="download"></i> Back up</button>
+      <button id="libraryTeam" hidden><i data-lucide="users"></i> Workspace</button>
     </div>
-    <input type="search" id="projectSearch" placeholder="Search designs" aria-label="Search designs" hidden>
+    <div id="libraryFilters" hidden>
+      <input type="search" id="projectSearch" placeholder="Search names, folders or tags" aria-label="Search names, folders or tags">
+      <select id="projectFilter" aria-label="Filter designs">
+        <option value="all">All designs</option>
+        <option value="favorite">Favorites</option>
+        <option value="template">Templates</option>
+      </select>
+      <select id="folderFilter" aria-label="Filter by folder"><option value="*">All folders</option></select>
+    </div>
     <p id="libraryNote" role="status"></p>
     <div id="projectList"></div>
     <button class="project-primary" id="librarySave"><i data-lucide="save"></i> Save current design</button>
+  </dialog>
+
+  <dialog id="projectHistory" class="project-dialog" aria-labelledby="historyTitle">
+    <div class="project-title">
+      <h2 id="historyTitle">Version history</h2>
+      <button class="project-icon" data-dismiss aria-label="Close version history"><i data-lucide="x"></i></button>
+    </div>
+    <article id="versionCurrent"></article>
+    <p id="versionInfo"></p>
+    <div id="versionList"></div>
   </dialog>
 
   <dialog id="designAction" class="project-dialog" aria-labelledby="designActionTitle" aria-describedby="designActionInfo">
@@ -1524,9 +1578,35 @@
         <h2 id="designActionTitle"></h2>
         <button class="project-icon" type="button" data-dismiss aria-label="Close"><i data-lucide="x"></i></button>
       </div>
-      <label id="projectNameField" for="projectName">Design name
-        <input id="projectName" maxlength="64" autocomplete="off" required>
-      </label>
+      <div id="projectFields">
+        <label id="projectNameField" for="projectName">Design name
+          <input id="projectName" maxlength="64" autocomplete="off" required>
+        </label>
+        <label for="projectFolder">Folder
+          <input id="projectFolder" maxlength="48" list="existingFolders" autocomplete="off" placeholder="Choose or create a folder">
+          <datalist id="existingFolders"></datalist>
+        </label>
+        <label for="projectTags">Tags
+          <input id="projectTags" maxlength="200" autocomplete="off" placeholder="Separate with commas">
+        </label>
+        <div id="syncOptions" class="project-checks" hidden>
+          <label><input id="syncShared" type="checkbox"><span id="syncLabel"></span></label>
+        </div>
+        <div class="project-checks">
+          <label><input id="projectFavorite" type="checkbox"> Favorite</label>
+          <label><input id="projectTemplate" type="checkbox"> Use as template</label>
+        </div>
+      </div>
+      <div id="backupOptions" hidden>
+        <select id="collectionFormat" aria-label="Collection file type">
+          <option value="json">Editable backup · JSON</option>
+          <option value="png">PNG artwork · ZIP</option>
+        </select>
+        <select id="backupScope" aria-label="Choose designs to back up"></select>
+        <div class="project-checks">
+          <label><input id="includeHistory" type="checkbox" checked> Include previous versions</label>
+        </div>
+      </div>
       <p id="designActionInfo"></p>
       <p id="projectError" role="alert" hidden></p>
       <div class="project-tools">
@@ -1563,6 +1643,7 @@
     </form>
     <p id="scanReport"></p>
     <ul id="scanList"></ul>
+    <button class="mini-btn" data-studio="compare"><i data-lucide="scan-line"></i> Compare readability</button>
     <button class="btn primary" id="scanFix">Increase contrast and reset QR layout</button>
   </dialog>
   <!-- embed mode only (?embed=1): quiet attribution in the corner -->
@@ -1606,6 +1687,8 @@
     eyeType: "auto",
     textureOpacity: 100,
     gradientEnd: "#ff9e57",
+    gradientAngle: 45, gradientStops: [], frame: "none",
+    layers: studioArt.defaults(),
     inkMood: "press",
     logo: undefined,
     format: "square",
@@ -1696,23 +1779,23 @@
   // This version of qr-code-styling takes one byte per JS code unit.
   // Pass UTF-8 bytes so names, non-Latin text and emoji survive a scan.
   const qrEncoder = new TextEncoder();
-  function currentOpts(size, transparentBg = false, data = state.data) {
+  function currentOpts(size, transparentBg = false, data = state.data, design = state) {
     return {
       width: size, height: size, type: "canvas",
       data: String.fromCharCode(...qrEncoder.encode(data || " ")),
-      margin: Math.round(state.margin * size / 320),
-      qrOptions: { errorCorrectionLevel: state.logo ? "H" : "Q" },
-      dotsOptions: { type: state.dotType, color: state.fg },
-      cornersSquareOptions: { type: state.cornerType, color: state.fg },
-      cornersDotOptions: { type: state.eyeType === "auto" ? (state.cornerType === "square" ? "square" : "dot") : state.eyeType, color: state.fg },
-      backgroundOptions: { color: transparentBg ? "rgba(0,0,0,0)" : cardColor() },
-      image: state.logo,
-      imageOptions: { crossOrigin: "anonymous", margin: Math.round(6 * size / 320), imageSize: state.logoSize / 100 },
+      margin: Math.round(design.margin * size / 320),
+      qrOptions: { errorCorrectionLevel: design.logo ? "H" : "Q" },
+      dotsOptions: { type: design.dotType, color: design.fg },
+      cornersSquareOptions: { type: design.cornerType, color: design.fg },
+      cornersDotOptions: { type: design.eyeType === "auto" ? (design.cornerType === "square" ? "square" : "dot") : design.eyeType, color: design.fg },
+      backgroundOptions: { color: transparentBg ? "rgba(0,0,0,0)" : design.base },
+      image: design.logo,
+      imageOptions: { crossOrigin: "anonymous", margin: Math.round(6 * size / 320), imageSize: design.logoSize / 100 },
     };
   }
 
-  async function qrImageAt(size, transparentBg = false, data = state.data) {
-    const blob = await new QRCodeStyling(currentOpts(size, transparentBg, data)).getRawData("png");
+  async function qrImageAt(size, transparentBg = false, data = state.data, design = state) {
+    const blob = await new QRCodeStyling(currentOpts(size, transparentBg, data, design)).getRawData("png");
     const img = new Image();
     const url = URL.createObjectURL(blob);
     await new Promise((res, rej) => {
@@ -1782,7 +1865,9 @@
 
   // ================= Background textures =================
   const STAR = "M16 4.9L19.39 8.2L24.1 7.85L24.57 12.55L28.41 15.31L25.75 19.22L26.91 23.8L22.36 25.08L20.31 29.34L16 27.4L11.69 29.34L9.64 25.08L5.09 23.8L6.25 19.22L3.59 15.31L7.43 12.55L7.9 7.85L12.61 8.2Z";
+  const catalog = collection;
   const TEXTURE_NAMES = {
+    ...catalog.textures,
     none: "None", tropika: "Tropika", bunga: "Bunga", malam: "Malam", orchard: "Orchard", durians: "Durians", topo: "Topography", dots: "Dots", grid: "Grid",
     stripes: "Stripes", waves: "Waves", crosses: "Crosses", spikes: "Spikes", leaves: "Leaves", hex: "Hexagons",
   };
@@ -1811,7 +1896,8 @@
   const starburst = [[sunlit, "M0 -16Q2 -2 13 0Q2 2 0 16Q-2 2 -13 0Q-2 -2 0 -16Z"]];
   const seed = [["#dc9622","M-3 -4q3 -2 6 1q2 5 -2 7q-6 0 -4 -8Z"]];
   function frameArt(key, W, H, ctx) {
-    if (key !== "orchard" && !printArt.includes(key)) return "";
+    const illustrated = Object.hasOwn(catalog.textures,key);
+    if (!illustrated && key !== "orchard" && !printArt.includes(key)) return "";
     const u = Math.min(W,H)/500;
     const art = [];
     function stamp(shape, x, y, angle, scale) {
@@ -1828,7 +1914,7 @@
       if (ctx) ctx.restore(); else art.push("</g>");
     }
     if (key !== "orchard") {
-      printArt.paint(key, W/u, H/u, stamp);
+      (illustrated ? catalog : printArt).paint(key, W/u, H/u, stamp);
       return art.join("");
     }
     stamp(sprig, -0.1, -12, 205, 1.8);
@@ -1968,13 +2054,13 @@
     stamp: { passes: 10, J: .006, jy: 1,   alpha: .34, goo: .0035, contrast: 12, soften: .0012, cutoff: .45, pool: .55, holes: 0, gBase: .90, gVar: .10 },
     brush: { passes: 8,  J: .006, jy: .25, alpha: .26, goo: .0035, contrast: 12, soften: .0012, cutoff: .45, pool: .55, holes: 0, gBase: .90, gVar: .10 },
   };
-  function inkify(src, s) {
-    const M = INK_MOODS[state.inkMood] || INK_MOODS.press;
+  function inkify(src, s, design = state) {
+    const M = INK_MOODS[design.inkMood] || INK_MOODS.press;
     const mk = () => { const c = document.createElement("canvas"); c.width = c.height = s; return c; };
     const hasFilter = typeof mk().getContext("2d").filter === "string";
 
     // no canvas filters (older Safari): skip ink, return crisp modules instead of fuzz
-    if (!hasFilter || state.inkMood === "sharp") {
+    if (!hasFilter || design.inkMood === "sharp") {
       const plain = mk();
       plain.getContext("2d").drawImage(src, 0, 0, s, s);
       return plain;
@@ -1983,10 +2069,10 @@
     // 0. if a center logo exists, erase its zone from the ink mask — otherwise its
     // silhouette bleeds into the goo pass and the surrounding modules ink differently
     let maskSrc = src;
-    if (state.logo) {
+    if (design.logo) {
       const ms = mk(), mc = ms.getContext("2d");
       mc.drawImage(src, 0, 0, s, s);
-      const lw = s * (state.logoSize + 2) / 100, l0 = (s - lw) / 2;
+      const lw = s * (design.logoSize + 2) / 100, l0 = (s - lw) / 2;
       mc.clearRect(l0, l0, lw, lw);
       maskSrc = ms;
     }
@@ -2022,7 +2108,7 @@
     const out = mk(), co = out.getContext("2d");
     const d = c4.getImageData(0, 0, s, s).data;
     const od = co.createImageData(s, s), o = od.data;
-    const n = parseInt(state.fg.slice(1), 16);
+    const n = parseInt(design.fg.slice(1), 16);
     const fr = n >> 16, fgc = (n >> 8) & 255, fb = n & 255;
     for (let i = 0, p = 0; i < d.length; i += 4, p++) {
       const ink = 1 - d[i] / 255;
@@ -2044,8 +2130,8 @@
 
     // 6. keep a center logo crisp — stamp back ONLY the logo's own knockout zone
     // Include a small buffer around the image.
-    if (state.logo) {
-      const lw = s * (state.logoSize + 2) / 100, l0 = (s - lw) / 2;
+    if (design.logo) {
+      const lw = s * (design.logoSize + 2) / 100, l0 = (s - lw) / 2;
       co.clearRect(l0, l0, lw, lw);
       co.drawImage(src, l0, l0, lw, lw, l0, l0, lw, lw);
     }
@@ -2059,8 +2145,8 @@
   function sceneLayout(W, H, batch, design = state) {
     const n = batch ? 1 : 1 + design.extra.length;
     const u = Math.min(W, H);
-    const cap = (batch ? batch.caption : design.caption).trim();
-    const capGap = cap ? u * (.033 + design.capSize / 1000) : 0;
+    const cap = design.layers.hidden.includes("caption") ? "" : (batch ? batch.caption : design.caption).trim();
+    const capGap = cap ? u * (.033 + design.capSize / 1000 * (["badge","ribbon"].includes(design.frame) ? 1.55 : 1)) : 0;
     const row = W >= H; // orientation follows the artboard
     // qrScale maps 0→1 across the range that actually fits this artboard.
     const t = (design.qrScale - 0.35) / 0.45;
@@ -2123,7 +2209,9 @@
   // Workspace chrome never takes on the design's background or texture.
   function drawScene(ctx, W, H, qrImage, paintBg = true, texImg = null, liveFx = false, batch, design = state) {
     if (paintBg) {
-      if (design.sceneBg === "solid") {
+      if (["linear","radial"].includes(design.sceneBg)) {
+        studioArt.gradient(design,W,H,ctx);
+      } else if (design.sceneBg === "solid") {
         ctx.fillStyle = design.bg;
         ctx.fillRect(0, 0, W, H);
       } else {
@@ -2159,7 +2247,9 @@
     const capture = ctx.canvas === canvas; // preview pass → refresh the selection hit rects
     if (capture) hitRects = { caption: null, texts: [], qrs: [], stickers: [] };
 
-    cards.forEach((c, i) => {
+    if (paintBg) studioArt.border(design,W,H,ctx);
+    function drawCard(i) {
+      const c = cards[i];
       // the one layer per code: a clean rounded square
       ctx.save();
       ctx.fillStyle = design.base;
@@ -2180,10 +2270,11 @@
           liveFx ? fx.blur : 0, liveFx ? fx.alpha : 1);
       }
       if (capture) hitRects.qrs[i] = { x: c.x, y: c.y, w: cardSize, h: cardSize };
-    });
+    }
 
     const hideCap = capture && editing && editing.kind === "caption"; // being edited inline
-    if (cap) {
+    function drawCaption() {
+      if (!cap) return;
       ctx.save();
       ctx.fillStyle = design.capColor;
       ctx.textAlign = "center";
@@ -2195,8 +2286,10 @@
       if (tw > W * 0.92) { fs = Math.max(9, Math.floor(fs * (W * 0.92) / tw)); ctx.font = fontFor(fs); tw = ctx.measureText(cap).width; }
       const capY = gy + groupH + capGap; // under the whole group, not just card one
       if (!hideCap) {
+        studioArt.label(design,W,capY,fs,tw,ctx);
+        if (["badge","ribbon"].includes(design.frame)) ctx.fillStyle = design.fg;
         ctx.fillText(cap, W / 2, capY);
-        if (printArt.includes(design.texture)) {
+        if (design.frame === "none" && printArt.includes(design.texture)) {
           ctx.globalAlpha = design.textureOpacity / 100;
           titleRays(W,u,tw,capY-fs*.35,design.capColor,ctx);
         }
@@ -2206,7 +2299,8 @@
     }
 
     // free text items — the user's own words, anywhere on the artboard
-    design.texts.forEach((it, i) => {
+    function drawText(i) {
+      const it = design.texts[i];
       ctx.save();
       ctx.fillStyle = it.c;
       ctx.textAlign = "center";
@@ -2218,10 +2312,11 @@
       if (!(capture && editing && editing.kind === "text" && editing.i === i)) ctx.fillText(it.t, tx, ty);
       if (capture) hitRects.texts[i] = { x: tx - tw / 2, y: ty - fs, w: tw, h: fs * 1.3, fs };
       ctx.restore();
-    });
+    }
 
     // stickers — Lucide icons (tinted sprites) and emoji, anywhere on the artboard
-    design.stickers.forEach((st, i) => {
+    function drawSticker(i) {
+      const st = design.stickers[i];
       const sz = u * st.s;
       const cx2 = st.x * W, cy2 = st.y * H;
       if (st.t === "emoji") {
@@ -2235,7 +2330,8 @@
         ctx.drawImage(st.img, cx2 - sz / 2, cy2 - sz / 2, sz, sz);
       }
       if (capture) hitRects.stickers[i] = { x: cx2 - sz / 2, y: cy2 - sz / 2, w: sz, h: sz };
-    });
+    }
+    studioArt.paintLayers(design,batch,{qr:drawCard,caption:drawCaption,text:drawText,sticker:drawSticker});
   }
 
   // ================= Preview canvas =================
@@ -2292,7 +2388,8 @@
     return hitRects.texts[sel.i] || null;
   }
   function deleteSelection() {
-    if (!sel) return;
+    if (!sel || (sel.kind==="qr" && !state.extra.length) || state.layers.locked.includes(sel.kind==="caption" ? "caption" : sel.kind+sel.i)) return;
+    studioArt.remove(state,sel.kind,sel.i);
     if (sel.kind === "caption") {
       state.caption = ""; custom.caption = true; // removed on purpose — looks won't re-add it
       $("caption").value = "";
@@ -2409,6 +2506,10 @@
     capSize: { k: "k", ok: v => Number.isInteger(v) && v >= 24 && v <= 85 },
     textureOpacity: { k: "T", ok: v => Number.isInteger(v) && v >= 0 && v <= 100 },
     gradientEnd: { k: "G", ok: isHex },
+    gradientAngle: { k:"A", optional:true, initial:()=>45, ok:v=>Number.isInteger(v) && v>=0 && v<=360 },
+    gradientStops: { k:"R", optional:true, initial:()=>[], ok:v=>Array.isArray(v) && v.length<=3 && v.every(isHex) },
+    frame: { k:"F", optional:true, initial:()=>"none", ok:v=>["none","double","ticket","arch","badge","ribbon"].includes(v) },
+    layers: { k:"L", optional:true, initial:studioArt.defaults, ok:studioArt.valid },
     capFont: { k: "q", ok: (v) => typeof v === "string" && Object.hasOwn(FONT_DEFS, v) },
     qrScale: { k: "a", ok: (v) => typeof v === "number" && v >= 0.35 && v <= 0.8 },
     extra:  { k: "e", ok: (v) => Array.isArray(v) && v.length <= 2 &&
@@ -2428,7 +2529,7 @@
       typeof it.y === "number" && it.y >= 0 && it.y <= 1 &&
       typeof it.s === "number" && it.s >= 0.02 && it.s <= 0.2 &&
       typeof it.f === "string" && Object.hasOwn(FONT_DEFS, it.f) && isHex(it.c)) },
-    sceneBg:{ k: "s", ok: (v) => ["gradient","solid","blend"].includes(v) },
+    sceneBg:{ k: "s", ok: (v) => ["gradient","solid","blend","linear","radial"].includes(v) },
     format: { k: "z", ok: (v) => typeof v === "string" && Object.hasOwn(FORMATS, v) },
     texture:{ k: "x", ok: (v) => typeof v === "string" && Object.hasOwn(TEXTURE_NAMES, v) },
     inkMood:{ k: "i", ok: (v) => typeof v === "string" && Object.hasOwn(INK_MOODS, v) },
@@ -2456,6 +2557,7 @@
       const o = designFields(h);
       for (const [field, spec] of Object.entries(SHARE_FIELDS)) {
         if (spec.k in o && spec.ok(o[spec.k])) state[field] = o[spec.k];
+        else if (spec.optional) state[field] = spec.initial();
       }
       if (o._c && typeof o._c === "object") {
         custom.caption = !!o._c.n; custom.capFont = !!o._c.q; custom.logo = !!o._c.l;
@@ -2629,6 +2731,7 @@
 
   // update(): qrChanged = the QR module image itself needs re-rendering
   function update(qrChanged) {
+    window.trackRecentDesign?.();
     syncAdjustments();
     if (qrChanged && (contentReady || qrOverflow)) queueQr();
     if (openPanel === "export") syncExportSettings();
@@ -3083,6 +3186,7 @@
     state.base = "#ffffff"; state.fg = "#101113"; state.dotType = state.cornerType = "square";
     state.eyeType = "auto"; state.margin = 6; state.logoSize = 16; state.inkMood = "sharp";
     state.qrPos = []; sel = null;
+    state.layers.order = [...studioArt.ordered(state).filter(id => !id.startsWith("qr")), ...codes().map((_,i)=>"qr"+i)];
     $("margin").value = $("marginVal").textContent = state.margin;
     syncChips(); syncThemeUI(""); $("scanDialog").close();
     update(true);
@@ -3369,8 +3473,8 @@
   function stickerSvg(name) {
     return document.querySelector(`#stickerPop [data-name="${name}"] svg`);
   }
-  function rebuildStickerSprites() {
-    state.stickers.forEach((st) => {
+  function rebuildStickerSprites(design = state) {
+    design.stickers.forEach((st) => {
       if (st.t !== "icon" || st.img) return;
       const svg = stickerSvg(st.k);
       if (svg) setStickerImg(st, stickerSprite(svg, st.c));
@@ -3674,6 +3778,7 @@
     if (editInput) { const el = editInput; editInput = null; el.remove(); }
     // an emptied text item removes itself; an emptied caption just disappears
     if (was.kind === "text" && state.texts[was.i] && !state.texts[was.i].t.trim()) {
+      studioArt.remove(state,"text",was.i);
       state.texts.splice(was.i, 1);
       sel = null;
       syncBarToSelection();
@@ -3818,6 +3923,7 @@
     const py = (e.clientY - r.top) * (canvas.height / r.height);
     const pad = Math.max(8, canvas.width * 0.012);
     for (let i = state.texts.length - 1; i >= 0; i--) {
+      if(state.layers.locked.includes("text"+i)) continue;
       const t = hitRects.texts[i];
       if (t && px >= t.x - pad && px <= t.x + t.w + pad && py >= t.y - pad && py <= t.y + t.h + pad) {
         startTextEdit({ kind: "text", i });
@@ -3825,7 +3931,7 @@
       }
     }
     const c = hitRects.caption;
-    if (c && px >= c.x - pad && px <= c.x + c.w + pad && py >= c.y - pad && py <= c.y + c.h + pad) {
+    if (!state.layers.locked.includes("caption") && c && px >= c.x - pad && px <= c.x + c.w + pad && py >= c.y - pad && py <= c.y + c.h + pad) {
       startTextEdit({ kind: "caption" });
     }
   });
@@ -3847,6 +3953,7 @@
   });
   // caption font — floating dropdown, same body-hosted pattern as format/texture
   function setCapFont(f) {
+    window.trackRecentDesign?.(f);
     const it = selText();
     if (it) it.f = f;
     else { state.capFont = f; custom.capFont = true; }
@@ -4009,7 +4116,7 @@
   // Looks: complete named designs — palette, texture, ink, corners, module shape,
   // caption, even a center logo. Every one is contrast-checked scannable.
   // Addressable by name via ?look= (and legacy ?theme=).
-  const LOOKS = [
+  const QUICK_LOOKS = [
     { name: "tropika", fg: "#123e2e", base: "#ffffff", bg: "#ffda4a", out: "#123e2e", tex: "tropika" },
     { name: "bunga", fg: "#641737", base: "#fff9f2", bg: "#ffc3ce", out: "#982946", tex: "bunga", corner: "dot" },
     { name: "malam", fg: "#23204d", base: "#fffaec", bg: "#292757", out: "#a399ff", capc: "#ffe39b", tex: "malam", dot: "extra-rounded" },
@@ -4037,6 +4144,7 @@
     { name: "receipt",  fg: "#1C1917", base: "#ffffff", bg: "#EDEAE2", out: "#1C1917", tex: "stripes", ink: "stamp", corner: "square", dot: "square", cap: "THANK YOU", font: "Space Mono" },
     { name: "neon",     fg: "#052E16", base: "#D9FFE0", bg: "#0A0F0A", out: "#4ADE80", capc: "#4ADE80", tex: "grid", ink: "brush", corner: "square", cap: "ENTER", logo: "⚡", font: "Bebas Neue" },
   ];
+  const LOOKS = [...QUICK_LOOKS, ...catalog.looks];
   // smart takeover: a look dresses the caption/font/logo only while the user
   // hasn't set their own — one custom edit and looks become visuals-only
   const custom = { caption: false, capFont: false, logo: false };
@@ -4057,7 +4165,7 @@
     state.cornerType = t.corner || "extra-rounded";
     state.dotType = t.dot || "rounded";
     state.eyeType = "auto";
-    if (state.sceneBg === "blend") state.sceneBg = "gradient";
+    if (state.sceneBg !== "solid") state.sceneBg = "gradient";
     state.texture = t.tex;
     if (!custom.caption) state.caption = t.cap !== undefined ? t.cap : "SCAN ME";
     if (!custom.capFont) state.capFont = t.font || "Urbanist";
@@ -4078,7 +4186,7 @@
     setTexture(t.tex);
     update(true);
   }
-  const styleDefaults = {cardRadius:16, logoSize:40, capSize:42, eyeType:"auto", textureOpacity:100, gradientEnd:"#ff9e57"};
+  const styleDefaults = {gradientAngle:45,gradientStops:[],frame:"none",cardRadius:16, logoSize:40, capSize:42, eyeType:"auto", textureOpacity:100, gradientEnd:"#ff9e57"};
   const STYLE_FIELDS = [...Object.keys(styleDefaults), "fg", "base", "bg", "outline", "outlineW", "capColor", "capFont", "cornerType", "dotType", "texture", "inkMood", "sceneBg", "margin"];
   function readSavedStyle() {
     try {
@@ -4203,7 +4311,8 @@
     const b = document.createElement("button");
     b.className = "look";
     b.dataset.theme = t.name;
-    b.dataset.kind = t.cap ? "occasion" : t.tex === "orchard" || printArt.includes(t.tex) ? "illustration" : "palette";
+    b.dataset.subject = t.category || "";
+    b.dataset.kind = t.category ? "illustration" : t.cap ? "occasion" : t.tex === "orchard" || printArt.includes(t.tex) ? "illustration" : "palette";
     const label = t.label || t.name;
     if (!inGallery) b.setAttribute("role","option");
     b.setAttribute("aria-label", label + " look");
@@ -4235,8 +4344,8 @@
     return b;
   }
   // Capture clean defaults before restoring a draft or following an incoming link.
-  const defaultPoster = {...state, texts:[], stickers:[], qrPos:[], extra:[]};
-  $("looksStrip").append(...LOOKS.map(t => lookButton(t,false)));
+  const defaultPoster = {...state, layers:studioArt.defaults(), texts:[], stickers:[], qrPos:[], extra:[]};
+  $("looksStrip").append(...QUICK_LOOKS.map(t => lookButton(t,false)));
   syncThemeUI();
   function revealLook() {
     const strip = $("looksStrip"), active = strip.querySelector(".active");
@@ -4246,15 +4355,33 @@
       strip.scrollBy({left:item.left-list.left-(list.width-item.width)/2,behavior:"instant"});
     }
   }
+  let lookFilter = "all";
   function filterLooks(filter) {
+    lookFilter = filter;
+    const term = $("lookSearch").value.toLowerCase().trim();
+    const category = $("lookSubject").value;
     gallery.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed",b.dataset.filter === filter));
-    $("lookGrid").querySelectorAll(".look").forEach(b => b.hidden = filter !== "all" && filter !== b.dataset.kind);
+    let count=0;
+    $("lookGrid").querySelectorAll(".look").forEach(b => {
+      b.hidden = (filter !== "all" && filter !== b.dataset.kind) ||
+        (!!category && b.dataset.subject !== category) ||
+        !(b.textContent+" "+b.dataset.theme+" "+b.dataset.subject).toLowerCase().includes(term);
+      if (!b.hidden) count++;
+    });
+    $("lookGalleryTitle").textContent = "Templates · "+count;
+    $("noLooks").hidden = count>0;
     $("lookGrid").scrollTop = 0;
   }
-  gallery.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => filterLooks(b.dataset.filter));
+  $("lookSearch").oninput = () => filterLooks(lookFilter);
+  $("lookSubject").onchange = () => filterLooks("all");
+  gallery.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
+    if (b.dataset.filter !== "illustration") $("lookSubject").value="";
+    filterLooks(b.dataset.filter);
+  });
   document.querySelectorAll("[data-gallery]").forEach(trigger => trigger.onclick = () => {
     if (!$("lookGrid").children.length) $("lookGrid").append(...LOOKS.map(t => lookButton(t,true)));
     syncThemeUI();
+    $("lookSearch").value=$("lookSubject").value="";
     filterLooks("all");
     gallery.showModal();
     $("lookGrid").querySelector(".active")?.scrollIntoView({block:"nearest"});
@@ -4297,16 +4424,16 @@
     });
   }
 
-  async function renderDesignCanvas(w, h, batch) {
-    const realQs = sceneLayout(w, h, batch).qs;
+  async function renderDesignCanvas(w, h, batch, design = state) {
+    const realQs = sceneLayout(w, h, batch, design).qs;
     const hiSize = Math.min(4096, Math.max(1024, Math.round(realQs)));
-    const data = batch ? [batch.data] : codes();
+    const data = batch ? [batch.data] : [design.data,...design.extra];
     const hiRes = await Promise.all(data.map(async (d) =>
-      inkify(await qrImageAt(hiSize, true, d), hiSize)));
-    const texImg = state.texture !== "none" ? textureTileCanvas(state.texture) : null;
+      inkify(await qrImageAt(hiSize, true, d, design), hiSize, design)));
+    const texImg = design.texture !== "none" ? textureTileCanvas(design.texture,design.bg) : null;
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
-    drawScene(c.getContext("2d"), w, h, hiRes, true, texImg, false, batch);
+    drawScene(c.getContext("2d"), w, h, hiRes, true, texImg, false, batch, design);
     return c;
   }
   // ---- print sheets: a layout layer OVER the scene pipeline. The design renders
@@ -4443,11 +4570,60 @@
   }
   // Bulk PNG export. Supplying a row to the regular renderer avoids editing
   // state, undo history or the autosaved draft while the zip is being made.
+  // PNGs are already compressed. A small ZIP32 writer can store them as-is.
+  function makeArchive() {
+    const encoder = new TextEncoder(), maxOutput = 64 * 1024 * 1024;
+    const entries = [], directory = [];
+    let offset = 0;
+    const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
+      for (let bit = 0; bit < 8; bit++) n = (n >>> 1) ^ (n & 1 ? 0xedb88320 : 0);
+      return n;
+    });
+    const now = new Date();
+    const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    return {
+      add(name, bytes) {
+        if (offset + bytes.length > maxOutput) throw Error("ZIP exceeds 64 MB. Choose fewer designs or smaller images.");
+        let crc = 0xffffffff;
+        for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+        const path = encoder.encode(name);
+        const local = new DataView(new ArrayBuffer(30));
+        local.setUint32(0, 0x04034b50, true);
+        local.setUint16(4, 20, true);
+        local.setUint16(6, 0x800, true); // UTF-8 paths
+        local.setUint16(10, time, true);
+        local.setUint16(12, date, true);
+        local.setUint32(14, ~crc, true);
+        local.setUint32(18, bytes.length, true);
+        local.setUint32(22, bytes.length, true);
+        local.setUint16(26, path.length, true);
+        const central = new DataView(new ArrayBuffer(46));
+        central.setUint32(0, 0x02014b50, true);
+        central.setUint16(4, 20, true);
+        new Uint8Array(central.buffer).set(new Uint8Array(local.buffer, 4), 6);
+        central.setUint32(42, offset, true);
+        entries.push(local, path, bytes);
+        directory.push(central, path);
+        offset += local.byteLength + path.length + bytes.length;
+      },
+      finish() {
+        const end = new DataView(new ArrayBuffer(22));
+        end.setUint32(0, 0x06054b50, true);
+        end.setUint16(8, directory.length / 2, true);
+        end.setUint16(10, directory.length / 2, true);
+        end.setUint32(12, directory.reduce((sum, part) => sum + part.byteLength, 0), true);
+        end.setUint32(16, offset, true);
+        return new Blob([...entries, ...directory, end], { type: "application/zip" });
+      },
+    };
+  }
+
   (() => {
     const dialog = $("batchDialog"), input = $("batchInput"), run = $("batchRun");
     const status = $("batchStatus"), progress = $("batchProgress"), size = $("batchSize");
     const fields = $("batchFields"), names = $("batchNames"), encoder = new TextEncoder();
-    const maxInput = 256 * 1024, maxOutput = 64 * 1024 * 1024;
+    const maxInput = 256 * 1024;
     let csv = false, running = false, cancelled = false;
 
     // Read two fields per record, including escaped quotes and quoted line breaks.
@@ -4504,54 +4680,6 @@
       // Numeric prefixes prevent collisions, dot paths and reserved device names.
       const slug = row.name.normalize("NFC").replace(/[^\p{L}\p{N}\p{M}_-]+/gu, "-").replace(/^-+|-+$/g, "");
       return String(i + 1).padStart(2, "0") + "-" + (Array.from(slug).slice(0, 44).join("") || "qr") + ".png";
-    }
-
-    // PNGs are already compressed. A small ZIP32 writer can store them as-is.
-    function makeArchive() {
-      const entries = [], directory = [];
-      let offset = 0;
-      const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
-        for (let bit = 0; bit < 8; bit++) n = (n >>> 1) ^ (n & 1 ? 0xedb88320 : 0);
-        return n;
-      });
-      const now = new Date();
-      const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
-      const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
-      return {
-        add(name, bytes) {
-          if (offset + bytes.length > maxOutput) throw Error("ZIP exceeds 64 MB. Choose fewer rows or smaller images.");
-          let crc = 0xffffffff;
-          for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
-          const path = encoder.encode(name);
-          const local = new DataView(new ArrayBuffer(30));
-          local.setUint32(0, 0x04034b50, true);
-          local.setUint16(4, 20, true);
-          local.setUint16(6, 0x800, true); // UTF-8 paths
-          local.setUint16(10, time, true);
-          local.setUint16(12, date, true);
-          local.setUint32(14, ~crc, true);
-          local.setUint32(18, bytes.length, true);
-          local.setUint32(22, bytes.length, true);
-          local.setUint16(26, path.length, true);
-          const central = new DataView(new ArrayBuffer(46));
-          central.setUint32(0, 0x02014b50, true);
-          central.setUint16(4, 20, true);
-          new Uint8Array(central.buffer).set(new Uint8Array(local.buffer, 4), 6);
-          central.setUint32(42, offset, true);
-          entries.push(local, path, bytes);
-          directory.push(central, path);
-          offset += local.byteLength + path.length + bytes.length;
-        },
-        finish() {
-          const end = new DataView(new ArrayBuffer(22));
-          end.setUint32(0, 0x06054b50, true);
-          end.setUint16(8, directory.length / 2, true);
-          end.setUint16(10, directory.length / 2, true);
-          end.setUint32(12, directory.reduce((sum, part) => sum + part.byteLength, 0), true);
-          end.setUint32(16, offset, true);
-          return new Blob([...entries, ...directory, end], { type: "application/zip" });
-        },
-      };
     }
 
     function report(message, warn = false) {
@@ -4779,7 +4907,8 @@
     if (imports) out.push("<style>" + imports + "</style>");
 
     out.push("<defs>");
-    if (state.sceneBg !== "solid") {
+    if (["linear","radial"].includes(state.sceneBg)) out.push(studioArt.gradient(state,W,H));
+    else if (state.sceneBg !== "solid") {
       const blend = state.sceneBg === "blend";
       out.push('<linearGradient id="bgGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + (blend ? W : 0) + '" y2="' + H + '">' +
         '<stop offset="0" stop-color="' + (blend ? state.bg : shade(state.bg,14)) + '"/>' +
@@ -4805,31 +4934,39 @@
     }
 
     const r = cardSize * state.cardRadius / 100;
-    cards.forEach((c, i) => {
+    out.push(studioArt.border(state,W,H));
+    function drawCard(i) {
+      const c = cards[i];
       out.push(`<rect x="${c.x}" y="${c.y}" width="${cardSize}" height="${cardSize}" rx="${r}" fill="${cardColor()}"/>`);
       if (state.outlineW > 0) {
         const lw = cardSize * 0.0045 * state.outlineW;
         out.push(`<rect x="${c.x + lw / 2}" y="${c.y + lw / 2}" width="${cardSize - lw}" height="${cardSize - lw}" rx="${Math.max(0, r - lw / 2)}" fill="none" stroke="${state.outline}" stroke-width="${lw}"/>`);
       }
       out.push(`<g clip-path="url(#qrclip-${i})"><svg x="${c.x + pad}" y="${c.y + pad}" width="${qs}" height="${qs}" viewBox="0 0 1024 1024">${inners[i] || inners[0]}</svg></g>`);
-    });
+    }
 
     const ls = u * 0.008;
-    if (cap) {
+    function drawCaption() {
+      if (!cap) return;
       let fs = Math.round(u * state.capSize / 1000);
       const fontFor = (px) => `${titleWeight(state)} ${px}px "${state.capFont}", Urbanist, 'Open Sans', -apple-system, Arial, sans-serif`;
-      const tw = svgTextW(cap, fontFor(fs), ls);
+      let tw = svgTextW(cap, fontFor(fs), ls);
       if (tw > W * 0.92) fs = Math.max(9, Math.floor(fs * (W * 0.92) / tw));
-      out.push(`<text x="${W / 2}" y="${gy + groupH + capGap}" text-anchor="middle" fill="${state.capColor}" font-weight="${titleWeight(state)}" font-size="${fs}" letter-spacing="${ls}" font-family="${escXml(svgFontStack(state.capFont))}">${escXml(cap)}</text>`);
-      if (printArt.includes(state.texture)) {
+      tw = svgTextW(cap,fontFor(fs),ls);
+      out.push(studioArt.label(state,W,gy+groupH+capGap,fs,tw));
+      const capInk = ["badge","ribbon"].includes(state.frame) ? state.fg : state.capColor;
+      out.push(`<text x="${W / 2}" y="${gy + groupH + capGap}" text-anchor="middle" fill="${capInk}" font-weight="${titleWeight(state)}" font-size="${fs}" letter-spacing="${ls}" font-family="${escXml(svgFontStack(state.capFont))}">${escXml(cap)}</text>`);
+      if (state.frame === "none" && printArt.includes(state.texture)) {
         out.push('<g opacity="'+state.textureOpacity/100+'">'+titleRays(W,u,tw,gy+groupH+capGap-fs*.35,state.capColor)+'</g>');
       }
     }
-    state.texts.forEach((it) => {
+    function drawText(i) {
+      const it = state.texts[i];
       const fs = Math.max(9, Math.round(u * it.s));
       out.push(`<text x="${it.x * W}" y="${it.y * H}" text-anchor="middle" fill="${it.c}" font-weight="700" font-size="${fs}" letter-spacing="${ls}" font-family="${escXml(svgFontStack(it.f))}">${escXml(it.t)}</text>`);
-    });
-    state.stickers.forEach((st) => {
+    }
+    function drawSticker(i) {
+      const st = state.stickers[i];
       const sz = u * st.s, scx = st.x * W, scy = st.y * H;
       if (st.t === "emoji") {
         out.push(`<text x="${scx}" y="${scy + sz * 0.06}" text-anchor="middle" dominant-baseline="central" font-size="${sz}" font-family="-apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif">${escXml(st.k)}</text>`);
@@ -4837,7 +4974,8 @@
         const svg = stickerSvg(st.k); // the Lucide inline paths, tinted like the canvas sprite
         if (svg) out.push(`<g transform="translate(${scx - sz / 2} ${scy - sz / 2}) scale(${sz / 24})" fill="none" stroke="${st.c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg.innerHTML}</g>`);
       }
-    });
+    }
+    studioArt.paintLayers(state,null,{qr:drawCard,caption:drawCaption,text:drawText,sticker:drawSticker});
     out.push("</svg>");
 
     const blob = new Blob([out.join("\n")], { type: "image/svg+xml" });
@@ -5019,32 +5157,16 @@
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
       return;
     }
-    // 2) stickers (drawn topmost), then text items, then the caption
+    // Hit-test visible, unlocked layers from the front of the print.
     const pad = Math.max(8, canvas.width * 0.012);
     let hit = null;
-    for (let i = state.stickers.length - 1; i >= 0; i--) {
-      const t = hitRects.stickers[i];
-      if (t && px >= t.x - pad && px <= t.x + t.w + pad && py >= t.y - pad && py <= t.y + t.h + pad) {
-        hit = { kind: "sticker", i }; break;
-      }
-    }
-    if (!hit) for (let i = state.texts.length - 1; i >= 0; i--) {
-      const t = hitRects.texts[i];
-      if (t && px >= t.x - pad && px <= t.x + t.w + pad && py >= t.y - pad && py <= t.y + t.h + pad) {
-        hit = { kind: "text", i }; break;
-      }
-    }
-    const c = hitRects.caption;
-    if (!hit && c && px >= c.x - pad && px <= c.x + c.w + pad && py >= c.y - pad && py <= c.y + c.h + pad) {
-      hit = { kind: "caption" };
-    }
-    // tapping a card selects that QR for moving/editing/removal
-    if (!hit) {
-      for (let i = 0; i < hitRects.qrs.length; i++) {
-        const q = hitRects.qrs[i];
-        if (q && px >= q.x && px <= q.x + q.w && py >= q.y && py <= q.y + q.h) {
-          hit = { kind: "qr", i }; break;
-        }
+    for (const id of studioArt.ordered(state).reverse()) {
+      if (state.layers.locked.includes(id) || state.layers.hidden.includes(id)) continue;
+      const {kind,i} = studioArt.parse(id);
+      const r = kind === "caption" ? hitRects.caption : hitRects[kind+"s"][i];
+      const p = kind === "qr" ? 0 : pad;
+      if (r && px>=r.x-p && px<=r.x+r.w+p && py>=r.y-p && py<=r.y+r.h+p) {
+        hit = {kind,i}; break;
       }
     }
     if (hit) {
@@ -5218,15 +5340,20 @@
   window.addEventListener("pagehide", () => { if (draftTimer) writeDraft(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden && draftTimer) writeDraft(); });
 
-  // Keep thumbnails and names separate. Browsing a large collection never
-  // loads all the uploaded logos. Both stores change in one transaction.
+  // Keep metadata separate so opening the library doesn't load every logo.
+  // Each explicit update commits the artwork and its bounded history together.
+  const versionLimit = 10;
+  const projectId = () => crypto.getRandomValues(new Uint32Array(4)).join("-");
   let projectDB;
   function openProjectDB() {
     if (!projectDB) projectDB = new Promise((resolve, reject) => {
-      const request = indexedDB.open("qrdurian", 1);
-      request.onupgradeneeded = () => {
-        request.result.createObjectStore("designs");
-        request.result.createObjectStore("library", { keyPath: "id" });
+      const request = indexedDB.open("qrdurian", 2);
+      request.onupgradeneeded = event => {
+        if (event.oldVersion === 0) {
+          request.result.createObjectStore("designs");
+          request.result.createObjectStore("library", { keyPath: "id" });
+        }
+        request.result.createObjectStore("versions");
       };
       request.onsuccess = () => {
         request.result.onversionchange = () => { request.result.close(); projectDB = null; };
@@ -5239,34 +5366,67 @@
   async function projects(mode, operation) {
     const db = await openProjectDB();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(["library", "designs"], mode);
-      const result = operation(tx.objectStore("library"), tx.objectStore("designs"), tx);
+      const tx = db.transaction(["library", "designs", "versions"], mode);
+      let result;
+      try { result = operation(tx.objectStore("library"), tx.objectStore("designs"), tx, tx.objectStore("versions")); }
+      catch (error) { tx.abort(); reject(error); return; }
       tx.oncomplete = () => resolve(result?.result);
       tx.onabort = () => reject(tx.error || new Error("changed"));
     });
   }
+  // Reject stale metadata as well as stale artwork. A second tab may have
+  // renamed, deleted or updated the design since it was opened here.
+  function checkRevision(items, tx, expected, found) {
+    const request = items.get(expected.id);
+    request.onsuccess = () => {
+      if (!request.result || request.result.updated !== expected.updated) tx.abort();
+      else found?.(request.result);
+    };
+  }
   function storeProject(previous, entry, snapshot) {
-    return projects("readwrite", (items, designs, tx) => {
-      const save = () => {
+    return projects("readwrite", (items, designs, tx, versions) => {
+      if (!previous) {
+        items.add(entry);
+        designs.add(snapshot, entry.id);
+        return;
+      }
+      checkRevision(items, tx, previous, saved => {
+        const id = previous.id;
         if (!entry) {
-          items.delete(previous.id);
-          designs.delete(previous.id);
-        } else {
-          items.put(entry);
-          if (snapshot) designs.put(snapshot, entry.id);
+          items.delete(id);
+          designs.delete(id);
+          versions.delete(id);
+          return;
         }
-      };
-      if (!previous) return save();
-      const request = items.get(previous.id);
-      request.onsuccess = () => {
-        // A second tab may have moved on. Never overwrite its newer work.
-        if (request.result?.updated !== previous.updated) tx.abort();
-        else save();
-      };
+        items.put(entry);
+        if (!snapshot) return;
+        const before = designs.get(id), prior = versions.get(id);
+        prior.onsuccess = () => {
+          const old = before.result;
+          if (!old) return tx.abort();
+          if (old.design !== snapshot.design || old.logo !== snapshot.logo || old.type !== snapshot.type) {
+            const { name, thumbnail, updated } = saved;
+            const history = [{ name, thumbnail, updated, snapshot: old }, ...(prior.result || [])];
+            versions.put(history.slice(0, versionLimit), id);
+          }
+          designs.put(snapshot, id);
+        };
+      });
     });
   }
-  const readProject = id => projects("readonly", (_, designs) => designs.get(id));
-  const activeRef = ({ id, name, updated }) => ({ id, name, updated });
+  function readProject(entry, history = false) {
+    return projects("readonly", (items, designs, tx, versions) => {
+      checkRevision(items, tx, entry);
+      return (history ? versions : designs).get(entry.id);
+    });
+  }
+  const activeRef = ({ id, name, updated, folder, tags, favorite, template }) =>
+    ({ id, name, updated, folder, tags, favorite, template });
+  function updateActiveMetadata(entry, next) {
+    if (entry.id !== activeProject?.id || entry.updated !== activeProject.updated) return;
+    activeProject = activeRef(next);
+    writeDraft();
+  }
   function projectPreview() {
     if (qrPending || qrOverflow || !contentReady) return "";
     const c = document.createElement("canvas"), { w, h } = designDims();
@@ -5276,29 +5436,123 @@
     return c.toDataURL("image/png");
   }
   function validSnapshot(snap) {
+    try { return checkSnapshot(snap); } catch { return false; }
+  }
+  function checkSnapshot(snap) {
     if (typeof snap?.design !== "string" || snap.design.length > 100000 ||
         !["png", "jpg", "svg", "pdf"].includes(snap.type) || typeof snap.look !== "string") return false;
     const o = designFields(snap.design);
     if (snap.look.length > 80 || !["n", "q", "l"].every(key => typeof o?._c?.[key] === "boolean")) return false;
     for (const [key, spec] of Object.entries(SHARE_FIELDS)) {
-      if (key === "logo" && !(spec.k in o)) continue;
+      if ((spec.optional || key === "logo") && !(spec.k in o)) continue;
       if (!spec.ok(o[spec.k])) return false;
     }
     if (o.j.some(st => "img" in st) || !o.u || o.e.some(value => !value)) return false;
     return snap.logo === undefined ||
       (!o.l && typeof snap.logo === "string" && snap.logo.length <= 6500000 && rasterLogo.test(snap.logo));
   }
+  // Never include inactive form fields in an exported design or version.
+  const portableSnapshot = ({ design, logo, look, type }) => ({ design, logo, look, type });
   function downloadProject(name, snapshot) {
-    // A portable file only carries fields affecting the artwork. Never include
-    // inactive form inputs, other projects, or the local editing history.
-    const { design, logo, look, type } = snapshot;
-    const file = { app: "QRDurian", version: 1, name, design, logo, look, type };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = name.replace(/[\\/:*?"<>|\x00-\x1F]/g, "-") + ".qrdurian.json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    const file = { app: "QRDurian", version: 1, name, ...portableSnapshot(snapshot) };
+    saveBlob(new Blob([JSON.stringify(file)], { type: "application/json" }),
+      name.replace(/[\\/:*?"<>|\x00-\x1F]/g, "-") + ".qrdurian.json");
+  }
+
+  const collectionLimit = 64 * 1024 * 1024;
+  let cancellingExport = false;
+  async function downloadArtwork(entries) {
+    const archive = makeArchive();
+    for (const [index,entry] of entries.entries()) {
+      if (cancellingExport) return;
+      $("projectConfirm").textContent = "Rendering "+(index+1)+" / "+entries.length;
+      const snap = await readProject(entry);
+      if (!validSnapshot(snap)) throw Error("changed");
+      const fields = designFields(snap.design);
+      const design = {...defaultPoster, logo:snap.logo};
+      for (const [key,spec] of Object.entries(SHARE_FIELDS)) {
+        if (spec.k in fields) design[key] = fields[spec.k];
+        else if (spec.optional) design[key] = spec.initial();
+      }
+      rebuildStickerSprites(design);
+      await Promise.all([design.capFont,...design.texts.map(it=>it.f)].map(ensureFont));
+      const {w,h} = designDims(design.format);
+      const k = Math.min(1, 2048/Math.max(w,h));
+      const artwork = await renderDesignCanvas(Math.round(w*k),Math.round(h*k),null,design);
+      if (cancellingExport) return;
+      const blob = await new Promise(resolve=>artwork.toBlob(resolve,"image/png"));
+      if (!blob) throw Error("render");
+      const name = entry.name.replace(/[^\p{L}\p{N}\p{M}_-]+/gu,"-").slice(0,64);
+      archive.add(String(index+1).padStart(3,"0")+"-"+name+".png",new Uint8Array(await blob.arrayBuffer()));
+      artwork.width=artwork.height=1;
+    }
+    if (!cancellingExport) saveBlob(archive.finish(),"QRDurian-"+entries.length+(entries.length===1?"-design.zip":"-designs.zip"));
+  }
+  async function downloadCollection(entries, includeHistory) {
+    const parts = ['{"app":"QRDurian","version":1,"projects":['];
+    let size = 64;
+    for (const entry of entries) {
+      const snapshot = portableSnapshot(await readProject(entry));
+      const history = includeHistory ? await readProject(entry, true) || [] : [];
+      const { name, updated, thumbnail, folder, tags, favorite, template } = entry;
+      const versions = history.map(v => ({ ...v, snapshot: portableSnapshot(v.snapshot) }));
+      const item = { name, updated, thumbnail, folder, tags, favorite, template, snapshot, versions };
+      const part = new Blob([parts.length === 1 ? "" : ",", JSON.stringify(item)]);
+      size += part.size;
+      if (size > collectionLimit) throw Error("limit");
+      parts.push(part);
+    }
+    parts.push("]}");
+    saveBlob(new Blob(parts, {type: "application/json"}), "QRDurian-" + entries.length + "-designs.qrdurian.json");
+  }
+  async function checkProjectImage(source, max) {
+    if (!source) return;
+    const img = new Image();
+    img.src = source;
+    await img.decode();
+    if (img.naturalWidth > max || img.naturalHeight > max) throw Error();
+  }
+  async function importSnapshot(value) {
+    const snapshot = portableSnapshot(value);
+    if (!validSnapshot(snapshot)) throw Error();
+    await checkProjectImage(snapshot.logo || designFields(snapshot.design).l, 1024);
+    return snapshot;
+  }
+  const validProjectName = name => typeof name === "string" && name.trim() && name.length <= 64;
+  async function importVersion({name, updated, thumbnail = "", snapshot}) {
+    if (!validProjectName(name) || !Number.isSafeInteger(updated) || updated <= 0 || updated > 8640000000000000 ||
+        typeof thumbnail !== "string" || thumbnail.length > 400000 || (thumbnail && !rasterLogo.test(thumbnail))) throw Error();
+    await checkProjectImage(thumbnail, 240);
+    return { name, updated, thumbnail, snapshot: await importSnapshot(snapshot) };
+  }
+  async function parseCollection(entries) {
+    if (!Array.isArray(entries) || !entries.length) throw Error();
+    const records = [];
+    for (const item of entries) {
+      const { folder = "", tags = [], favorite = false, template = false, versions = [] } = item;
+      if (typeof folder !== "string" || folder.length > 48 || typeof favorite !== "boolean" ||
+          typeof template !== "boolean" || !Array.isArray(tags) || tags.join(",").length > 200 ||
+          !tags.every(tag => typeof tag === "string" && tag && !tag.includes(",")) ||
+          !Array.isArray(versions) || versions.length > versionLimit) throw Error();
+      const { snapshot, ...meta } = await importVersion(item);
+      const history = [];
+      for (const version of versions) history.push(await importVersion(version));
+      const format = FORMAT_NAMES[designFields(snapshot.design).z];
+      const entry = { ...meta, format, folder, tags, favorite, template, id: projectId() };
+      records.push({ entry, snapshot, history });
+    }
+    return records;
+  }
+  // Validate everything before writing. Fresh keys and a single transaction
+  // mean an invalid file or a quota error never alters the existing library.
+  function storeCollection(records) {
+    return projects("readwrite", (items, designs, tx, versions) => {
+      for (const {entry, snapshot, history} of records) {
+        items.add(entry);
+        designs.add(snapshot, entry.id);
+        if (history.length) versions.add(history, entry.id);
+      }
+    });
   }
 
   let libraryItems = [];
@@ -5308,75 +5562,199 @@
     $("libraryNote").classList.toggle("failed", error);
     $("libraryNote").hidden = !message;
   }
+  function populateFolders(items) {
+    const folders = [...new Set(items.map(entry => entry.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    $("existingFolders").replaceChildren(...folders.map(folder => new Option(folder, folder)));
+    const select = $("folderFilter"), previous = select.value;
+    select.replaceChildren(new Option("All folders", "*"), new Option("Unfiled", ""),
+      ...folders.map(folder => new Option(folder, "f:" + folder)));
+    if ([...select.options].some(o => o.value === previous)) select.value = previous;
+  }
+  function filteredProjects() {
+    const query = $("projectSearch").value.trim().toLowerCase().replace(/^#/, "");
+    const filter = $("projectFilter").value, folder = $("folderFilter").value;
+    return libraryItems.filter(entry =>
+      (filter === "all" || entry[filter]) &&
+      (folder === "*" || (entry.folder || "") === folder.slice(2)) &&
+      [entry.name, entry.folder, ...(entry.tags || [])].some(s => s?.toLowerCase().includes(query)));
+  }
+  function clearProjectFilters() {
+    $("projectFilter").value = "all";
+    $("projectSearch").value = "";
+    $("folderFilter").value = "*";
+  }
   async function refreshLibrary() {
     libraryStatus("Loading designs…");
     $("projectList").replaceChildren();
     try {
       libraryItems = await projects("readonly", items => items.getAll());
       libraryItems.sort((a, b) => b.updated - a.updated);
+      populateFolders(libraryItems);
       renderLibrary();
     } catch {
       libraryStatus("Local storage is unavailable. You can still open and download editable files.", true);
     }
   }
-  function renderLibrary() {
-    const list = $("projectList"), search = $("projectSearch");
+  function projectLabel(entry, info, secondLine) {
+    const image = new Image();
+    image.src = entry.thumbnail || "icon-192.png";
+    image.alt = "";
+    const description = document.createElement("span");
+    const title = document.createElement("strong");
+    title.textContent = entry.name;
+    description.append(title);
+    for (const line of [info, secondLine].filter(Boolean)) {
+      const text = document.createElement("small");
+      text.textContent = line;
+      text.title = line;
+      description.append(text);
+    }
+    return [image, description];
+  }
+  async function toggleFavorite(entry) {
+    const next = { ...entry, updated: Math.max(Date.now(), entry.updated + 1), favorite: !entry.favorite };
+    await storeProject(entry, next);
+    updateActiveMetadata(entry, next);
+    const index = libraryItems.indexOf(entry);
+    if (index < 0) return refreshLibrary();
+    libraryItems[index] = next;
+    renderLibrary();
+    (document.getElementById("star-" + entry.id) || $("projectFilter")).focus({preventScroll:true});
+  }
+  $("projectHistory").addEventListener("close", () => {
+    // Each restore button holds a snapshot, which may contain a large logo.
+    if (!$("projectHistory").open) $("versionList").replaceChildren();
+  });
+  async function showVersions(entry) {
+    const versions = await readProject(entry, true) || [];
+    if (!library.open) return;
+    $("versionCurrent").replaceChildren(...projectLabel(entry, "Latest save", new Date(entry.updated).toLocaleString()));
+    const list = $("versionList");
     list.replaceChildren();
-    search.hidden = !libraryItems.length;
-    const query = search.value.toLowerCase().trim();
-    for (const entry of libraryItems) {
-      if (!entry.name.toLowerCase().includes(query)) continue;
+    $("versionInfo").textContent = versions.length ?
+      "Restore a version as a draft. Your latest save stays intact until you update it." :
+      "No previous versions yet. Updating your artwork keeps up to " + versionLimit + " earlier versions here.";
+    for (const v of versions) {
+      const row = document.createElement("article");
+      const restore = document.createElement("button");
+      restore.textContent = "Restore";
+      restore.onclick = () => {
+        $("projectHistory").close();
+        switchDesign(v.snapshot, activeRef(entry), null, true);
+      };
+      row.append(...projectLabel(v, new Date(v.updated).toLocaleString()), restore);
+      list.appendChild(row);
+    }
+    $("projectHistory").showModal();
+  }
+  async function applyTemplate(entry) {
+    const snapshot = await readProject(entry);
+    if (!validSnapshot(snapshot) || !library.open) throw Error();
+    const current = projectSnapshot(), from = designFields(current.design), to = designFields(snapshot.design);
+    // Keep every payload and the form being edited, including incomplete
+    // fields. Reflow QR positions if the number of codes changes.
+    if (to.e.length !== from.e.length) to.p = [];
+    to.u = from.u;
+    to.e = from.e;
+    if (from._c.n) { to.n = from.n; to._c.n = true; }
+    if (from._c.l) { to.l = from.l; to._c.l = true; snapshot.logo = current.logo; }
+    const design = btoa(unescape(encodeURIComponent(JSON.stringify(to))))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const merged = { ...snapshot, design, draft: current.draft, type: current.type };
+    if (!validSnapshot(merged)) throw Error();
+    library.close();
+    histControl = null;
+    histApply(merged);
+    syncProjectType(merged.type);
+    histPush();
+    unsaved = true;
+    writeDraft();
+    projectNotice("Applied “" + entry.name + "”. Your QR content is unchanged.");
+  }
+  function renderLibrary() {
+    const list = $("projectList");
+    list.replaceChildren();
+    $("libraryFilters").hidden = $("libraryBackup").hidden = !libraryItems.length;
+    for (const entry of filteredProjects()) {
       const row = document.createElement("article");
       const open = document.createElement("button");
       open.className = "project-open";
       open.setAttribute("aria-label", "Open " + entry.name);
-      const image = new Image();
-      image.src = entry.thumbnail || "icon-192.png";
-      image.alt = "";
-      const description = document.createElement("span");
-      const title = document.createElement("strong");
-      title.textContent = entry.name;
       const date = new Date(entry.updated).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-      const details = document.createElement("small");
-      details.textContent = (entry.id === activeProject?.id ? "Editing · " : "") + entry.format + " · " + date;
-      description.append(title, details);
-      open.append(image, description);
+      const details = [entry.id === activeProject?.id && "Editing", entry.format, date].filter(Boolean).join(" · ");
+      const tags = [entry.folder, ...(entry.tags || []).map(t => "#" + t)].filter(Boolean).join("  ");
+      open.append(...projectLabel(entry, details, tags));
       open.onclick = async () => {
         try {
-          const snapshot = await readProject(entry.id);
-          if (!validSnapshot(snapshot)) throw new Error();
+          const snapshot = await readProject(entry);
+          if (!validSnapshot(snapshot) || !library.open) throw Error();
           switchDesign(snapshot, activeRef(entry));
         } catch { libraryStatus("Can’t open this save. Reopen My designs to refresh the list.", true); }
       };
       const controls = document.createElement("div");
-      for (const [name, icon, fn] of [
+      const actions = [
+        ["Favorite", "star", () => toggleFavorite(entry)],
+        ["Version history", "history", () => showVersions(entry)],
         ["Rename", "pencil", () => showAction("rename", entry)],
         ["Duplicate", "copy", () => showAction("duplicate", entry)],
-        ["Download file", "download", async () => {
-          try { downloadProject(entry.name, await readProject(entry.id)); }
-          catch { libraryStatus("Couldn’t read this design. Reopen My designs to try again.", true); }
-        }],
+        ["Download file", "download", async () => downloadProject(entry.name, await readProject(entry))],
         ["Delete", "trash-2", () => showAction("delete", entry)],
-      ]) {
+      ];
+      if (entry.template) actions.unshift(["Apply template", "paintbrush", () => applyTemplate(entry)]);
+      for (const [name, icon, fn] of actions) {
         const b = document.createElement("button");
         b.className = "project-icon";
-        b.title = name;
+        b.title = icon === "pencil" ? "Rename and organize" : name;
         b.setAttribute("aria-label", name + " " + entry.name);
         b.innerHTML = '<i data-lucide="' + icon + '"></i>';
-        b.onclick = fn;
+        if (icon === "star") {
+          b.id = "star-" + entry.id;
+          b.setAttribute("aria-pressed", !!entry.favorite);
+        }
+        if (icon === "paintbrush") {
+          b.className = "project-apply";
+          b.title = "Use this design with your current QR content";
+          b.append("Use template");
+        }
+        b.onclick = async () => {
+          try { await fn(); }
+          catch { libraryStatus("Couldn’t read or update this design. Reopen My designs to refresh the list.", true); }
+        };
         controls.appendChild(b);
       }
       row.append(open, controls);
       list.appendChild(row);
     }
     lucide.createIcons();
-    libraryStatus(list.children.length ? "" : query ? "No matches. Try another name." :
+    libraryStatus(list.children.length ? "" : libraryItems.length ? "No matches. Try another search or filter." :
       "Your library is empty. Save your first design to come back to it anytime.");
   }
   $("projectSearch").addEventListener("input", renderLibrary);
+  $("projectFilter").onchange = $("folderFilter").onchange = renderLibrary;
+  $("libraryTeam").onclick = () => { library.close(); openConnected("workspace"); };
+  $("collectionFormat").onchange = () => {
+    const png = $("collectionFormat").value==="png";
+    $("includeHistory").closest(".project-checks").hidden = png;
+    $("designActionInfo").textContent = png ?
+      "One PNG per saved design, up to 2048 px. Sheets export as one design. ZIP limit 64 MB." :
+      "Includes logos, folders, tags and all QR content, including passwords. Keep it private.";
+  };
+  $("libraryBackup").onclick = () => {
+    $("collectionFormat").value="json";
+    $("collectionFormat").onchange();
+    const subset = filteredProjects();
+    const scope = $("backupScope");
+    scope.replaceChildren(new Option("All designs (" + libraryItems.length + ")", "all"));
+    if (subset.length && subset.length < libraryItems.length) {
+      scope.add(new Option("Filtered designs (" + subset.length + ")", "filtered"));
+      scope.value = "filtered";
+    }
+    showAction("backup");
+  };
   $("libraryBtn").onclick = () => {
     $("projectToast").hidden = true;
-    $("projectSearch").value = "";
+    $("libraryTeam").hidden = typeof openConnected !== "function";
+    clearProjectFilters();
     library.showModal();
     refreshLibrary();
   };
@@ -5385,11 +5763,12 @@
     if (target !== fileType) $("fileTypePresets").querySelector('[data-ft="' + target + '"]').click();
     syncSheetUI();
   }
-  function switchDesign(snap, ref = null, importedName = null) {
+  function switchDesign(snap, ref = null, importedName = null, restoring = false, shared = null) {
     const open = () => {
       $("fileName").value = "";
       $("imageSize").value = "0";
       library.close();
+      window.bindSharedDesign?.(shared);
       activeProject = ref;
       histStack.length = 0;
       histPos = -1;
@@ -5399,9 +5778,10 @@
       syncProjectType(snap.type);
       histPush();
       openSheet("content");
-      unsaved = !!importedName;
+      unsaved = restoring || !!importedName;
       draftName = importedName || "";
       writeDraft();
+      if (restoring) projectNotice("Version restored as a draft. Choose Save to keep it.");
       if (importedName) projectNotice("File opened. Choose Save to add it to My designs.");
     };
     if (unsaved) showAction("replace", null, open);
@@ -5412,24 +5792,26 @@
   $("designFile").onchange = async e => {
     const file = e.target.files[0];
     e.target.value = "";
-    if (!file) return;
+    if (!file || $("importDesign").disabled) return;
+    $("importDesign").disabled = true;
+    libraryStatus("Checking file…");
     try {
-      if (file.size > 7000000) throw new Error();
-      const { app, version, name, design, logo, look, type } = JSON.parse(await file.text());
-      const snap = { design, logo, look, type };
-      if (app !== "QRDurian" || version !== 1 || typeof name !== "string" ||
-          !name.trim() || name.length > 64 || !validSnapshot(snap)) throw new Error();
-      const source = logo || designFields(design).l;
-      if (source) {
-        const img = new Image();
-        img.src = source;
-        await img.decode();
-        if (img.naturalWidth > 1024 || img.naturalHeight > 1024) throw new Error();
+      if (file.size > collectionLimit) throw Error("limit");
+      const data = JSON.parse(await file.text());
+      if (data.app !== "QRDurian" || data.version !== 1) throw Error();
+      if (data.projects !== undefined) {
+        const records = await parseCollection(data.projects);
+        if (library.open && !action.open && !$("projectHistory").open) showAction("import", {records});
+      } else {
+        if (!validProjectName(data.name)) throw Error();
+        const snapshot = await importSnapshot(data);
+        if (library.open && !action.open && !$("projectHistory").open) switchDesign(snapshot, null, data.name);
       }
-      switchDesign(snap, null, name);
-    } catch {
-      libraryStatus("Couldn’t open this file. Choose a QRDurian .qrdurian.json backup under 7 MB.", true);
-    }
+      libraryStatus("");
+    } catch (error) {
+      libraryStatus(error.message === "limit" ? "Choose a backup of up to 64 MB." :
+        "Couldn’t open this file. Choose a valid QRDurian .qrdurian.json backup.", true);
+    } finally { $("importDesign").disabled = false; }
   };
   let draftName = "", operation, pending = false;
   function projectError(message) {
@@ -5438,40 +5820,58 @@
   }
   function showAction(kind, entry, after) {
     const saving = kind === "save", replacing = kind === "replace", deleting = kind === "delete";
+    const backup = kind === "backup", importing = kind === "import";
     const titles = {
       save: activeProject ? "Update design" : "Save design",
-      rename: "Rename design", duplicate: "Duplicate design",
+      rename: "Rename and organize", duplicate: "Duplicate design",
       delete: "Delete design?", replace: "Replace current draft?",
+      import: "Import designs?", backup: "Back up designs",
     };
     const hints = {
       save: "Saved designs and editable files include your logo and QR content, including any passwords.",
-      rename: "This changes the name in My designs.",
-      duplicate: "The copy includes every QR code and the original design.",
-      delete: "“" + entry?.name + "” will be removed from this browser." +
+      rename: "Templates let you apply a saved design to the QR content you’re editing.",
+      duplicate: "Copies the artwork and every QR code. The copy starts a new version history.",
+      delete: "“" + entry?.name + "” and all its versions will be removed from this browser." +
         (entry?.id === activeProject?.id ? " The open draft will stay in the editor." : ""),
       replace: "Your current edits are only in this draft. Cancel and save them first if you want to keep them.",
+      import: "Add " + entry?.records?.length + " saved " + (entry?.records?.length === 1 ? "design" : "designs") +
+        " to this browser as new copies. Your existing library and current draft will stay intact.",
+      backup: "This editable file includes logos, folders, tags and all QR content, including passwords. Keep it private.",
     };
     $("projectToast").hidden = true;
     operation = { kind, entry, after };
     const name = $("projectName");
     name.value = kind === "duplicate" ? entry.name.slice(0, 57) + " copy" :
       entry?.name || draftName || "Untitled design";
-    name.disabled = $("projectNameField").hidden = deleting || replacing;
+    $("projectFolder").value = entry?.folder || "";
+    $("projectTags").value = (entry?.tags || []).join(",");
+    $("projectFavorite").checked = !!entry?.favorite;
+    $("projectTemplate").checked = !!entry?.template;
+    const linked = saving && window.linkedDesign?.();
+    $("syncOptions").hidden = !linked;
+    $("syncShared").checked = !!linked?.enabled;
+    $("syncLabel").textContent = linked ? "Also sync saves to “" + linked.name + "” in your team workspace, including all QR data and logos" : "";
+    name.disabled = $("projectFields").hidden = deleting || replacing || backup || importing;
+    $("backupOptions").hidden = !backup;
     $("designActionTitle").textContent = titles[kind];
     $("designActionInfo").textContent = hints[kind];
-    $("projectConfirm").textContent = ({ save: activeProject ? "Update" : "Save", rename: "Rename",
-      duplicate: "Duplicate", delete: "Delete", replace: "Replace draft" })[kind];
+    $("projectConfirm").textContent = ({ save: activeProject ? "Update" : "Save", rename: "Save changes",
+      duplicate: "Duplicate", delete: "Delete", replace: "Replace draft", backup: "Download", import: "Import" })[kind];
     $("projectConfirm").classList.toggle("project-danger", deleting);
     $("projectCopy").hidden = !saving || !activeProject;
     $("projectBackup").hidden = !saving;
     projectError("");
     action.showModal();
     if (!name.disabled) { name.focus(); name.select(); }
+    else if (backup) $("backupScope").focus();
     else $("projectCancel").focus();
   }
   function showSave() {
     commitTextEdit();
     showAction("save", activeProject);
+    if (!library.open) projects("readonly", items => items.getAll()).then(items => {
+      if (action.open && !library.open) populateFolders(items);
+    }).catch(() => {});
     if (!contentReady || qrOverflow) projectError("Complete the QR content first. Your draft stays in the editor.");
   }
   $("saveBtn").onclick = $("librarySave").onclick = showSave;
@@ -5481,7 +5881,8 @@
     e.preventDefault();
     showSave();
   });
-  for (const dialog of [library, action]) {
+  action.addEventListener("close", () => { if (!action.open) operation = null; });
+  for (const dialog of [library, action, $("projectHistory")]) {
     dialog.querySelectorAll("[data-dismiss]").forEach(b => b.onclick = () => dialog.close());
     dialog.addEventListener("keydown", e => e.stopPropagation());
     dialog.addEventListener("cancel", e => { if (pending) e.preventDefault(); });
@@ -5506,16 +5907,37 @@
     let name = $("projectName").value.trim();
     if (copy && name === entry?.name) name = name.slice(0, 59) + " copy";
     if (kind === "replace") { action.close(); after(); return; }
-    if (kind !== "delete" && !name) { projectError("Add a design name."); $("projectName").focus(); return; }
+    if (!$("projectFields").hidden && !name) { projectError("Add a design name."); $("projectName").focus(); return; }
     const submit = $("projectConfirm"), label = submit.textContent;
     const saving = kind === "save";
     const previous = copy || kind === "duplicate" ? null : entry;
+    let syncStatus = "";
     pending = true;
     submit.textContent = "Working…";
     action.querySelectorAll("button").forEach(b => b.disabled = true);
     $("projectName").readOnly = true;
+    $("collectionFormat").disabled = $("backupScope").disabled = true;
     try {
-      if (kind === "delete") {
+      if (kind === "backup") {
+        const entries = $("backupScope").value === "filtered" ? filteredProjects() : libraryItems;
+        const artwork = $("collectionFormat").value==="png";
+        cancellingExport=false;
+        if (artwork) {
+          const cancel = $("projectCancel");
+          const stop = e => {e.preventDefault(); e.stopImmediatePropagation(); cancellingExport=true; cancel.disabled=true;};
+          cancel.addEventListener("click",stop,true);
+          cancel.disabled=false;
+          try { await downloadArtwork(entries); }
+          finally { cancel.removeEventListener("click",stop,true); }
+        } else await downloadCollection(entries, $("includeHistory").checked);
+        action.close();
+        libraryStatus(cancellingExport?"Export stopped.":artwork?"PNG artwork ready. Test the final codes before printing.":"Backup ready. Choose Open file to import a copy.");
+        return;
+      }
+      if (kind === "import") {
+        await storeCollection(entry.records);
+        clearProjectFilters();
+      } else if (kind === "delete") {
         await storeProject(entry, null);
         if (entry.id === activeProject?.id) { activeProject = null; unsaved = true; writeDraft(); }
       } else {
@@ -5525,37 +5947,54 @@
           const until = performance.now() + 1500;
           while (qrPending && performance.now() < until) await new Promise(resolve => setTimeout(resolve, 40));
         }
-        const snapshot = saving ? checkedSnapshot() : kind === "duplicate" ? await readProject(entry.id) : null;
+        const snapshot = saving ? checkedSnapshot() : kind === "duplicate" ? await readProject(entry) : null;
         if (saving && !snapshot) return;
         if (kind === "duplicate" && !snapshot) throw new Error("changed");
         const next = {
-          id: previous?.id || crypto.getRandomValues(new Uint32Array(4)).join("-"),
-          name, updated: Date.now(),
+          id: previous?.id || projectId(), name, updated: Math.max(Date.now(), (previous?.updated || 0) + 1),
+          folder: $("projectFolder").value.trim(),
+          tags: [...new Set($("projectTags").value.split(",").map(tag => tag.trim().replace(/^#/, "")).filter(Boolean))],
+          favorite: $("projectFavorite").checked,
+          template: $("projectTemplate").checked,
           format: saving ? FORMAT_NAMES[state.format] : entry.format,
           thumbnail: saving ? projectPreview() : entry.thumbnail,
         };
         await storeProject(previous, next, snapshot);
-        if (saving || (kind === "rename" && entry.id === activeProject?.id)) {
+        if (saving) {
           activeProject = activeRef(next);
-          if (saving) { unsaved = false; draftName = ""; }
+          unsaved = false;
+          draftName = "";
           writeDraft();
-        }
+          if (copy) window.bindSharedDesign?.(null);
+          else if (!$("syncOptions").hidden && window.linkedDesign?.()) {
+            try {
+              syncStatus = await window.syncSharedDesign(snapshot, $("syncShared").checked);
+            } catch (error) {
+              syncStatus = " Cloud sync failed. " + error.message;
+            }
+          }
+        } else if (kind === "rename") updateActiveMetadata(entry, next);
       }
       action.close();
       if (saving) {
         library.close();
-        projectNotice("Saved “" + name + "” to My designs.");
+        projectNotice("Saved “" + name + "” to My designs." + syncStatus);
       } else {
         await refreshLibrary();
+        if (kind === "import") libraryStatus("Imported " + entry.records.length + " new " + (entry.records.length === 1 ? "design." : "designs."));
         $("newDesign").focus();
       }
     } catch (e) {
-      projectError(e.message === "changed" ? "This save changed in another tab. Reopen My designs or save a copy." : storageMessage);
+      projectError(kind==="backup" && $("collectionFormat").value==="png" ?
+        (e.message.startsWith("ZIP") ? e.message : "Couldn’t render this collection. Check each design or try a smaller group.") :
+        e.message === "limit" ? "Backup exceeds 64 MB. Filter by folder or omit previous versions." :
+        e.message === "changed" ? "This save changed in another tab. Reopen My designs or save a copy." : storageMessage);
     } finally {
       pending = false;
       submit.textContent = label;
       action.querySelectorAll("button").forEach(b => b.disabled = false);
       $("projectName").readOnly = false;
+      $("collectionFormat").disabled = $("backupScope").disabled = false;
     }
   }
 
@@ -5633,5 +6072,7 @@
   libraryReady = true;
   histPush(); // seed undo history with the boot state ~ the first undo returns here
 </script>
+<script src="connected.js"></script>
+<script src="tools.js"></script>
 </body>
 </html>

@@ -828,3 +828,6 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+PDF.js 6.5.438 by Mozilla and contributors. Apache License 2.0, see pdfjs-LICENSE.
+Derived from pdfjs-dist/build/pdf.mjs and pdf.worker.mjs on npm, minified and wrapped as classic scripts with esbuild for local file support.

@@ -63,3 +63,11 @@ Aim for 44 px interactive targets. Provide focus rings and names for icon button
 ## Do’s and don’ts
 
 Keep QR content on the device. Distinguish named projects from the recoverable draft. Show a warning before users share sensitive content. Keep the live preview free of editor controls in exported files.
+
+## Studio tools
+
+Keep the quick strip fast with 24 compact thumbnails. The full gallery contains 108 searchable designs. Each collection adds 14 illustrations using the shared canvas and SVG painters. Category filtering and searching leave the open design untouched until someone chooses a template.
+
+The Tools dialog groups local design actions, QR utilities and optional connected services. Its tiles use the theme’s existing text, accent and surface colors. On compact screens the grid uses two columns and detail tools stack the canvas above the controls. Back returns to the hub. Escape closes the active dialog. The workspace remains visible behind the dialog.
+
+Preserve the QR card and its margin. Decorations may be hidden. Layer order governs drawing, hit testing and exports. Previews inside the frame and layer tools hold edits until Apply. Brand-kit palettes use local image samples. Recent items, drafts, favorites and version history stay private to the browser. Keep network actions explicit, especially when sending QR content to a team workspace.

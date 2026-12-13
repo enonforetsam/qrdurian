@@ -1,6 +1,6 @@
 # Contributing to QRDurian
 
-QRDurian is one HTML file. Open `index.html` (or `npm run dev` for a static server on
+Keep the static editor and its local assets together. Open `index.html` (or `npm run dev` for a static server on
 :8090) and you are running the current source. No build step, no framework.
 
 ```sh
@@ -10,10 +10,9 @@ npm run looks # regenerates the /looks/* landing pages from the LOOKS list
 
 ## Easiest contribution: a look
 
-A look is one entry in the `LOOKS` array in `index.html`: colours (`fg`, `base`, `bg`,
+A quick look is one entry in the `QUICK_LOOKS` array in `index.html`. Each look includes colours (`fg`, `base`, `bg`,
 `out`), texture, ink mood, corner and dot style, and optionally a caption, a font and
-an emoji logo. Add it, run `npm test` (every look must scan), run `npm run looks`, and
-open a PR with a share link.
+an emoji logo. See `collection.js` for illustrated templates. Run `npm test` for every change. The landing page generator uses the separate list in `looks.html`.
 
 ## Rules of the file
 
