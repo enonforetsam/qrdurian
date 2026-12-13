@@ -21,9 +21,13 @@ const CHROME = process.env.CHROME || [
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json" };
 
 // tiny static server for the repo root (file:// would block some canvas reads)
-function serve() {
+function serve({prettyUrls=false}={}) {
   return new Promise((resolve) => {
     const srv = createServer((req, res) => {
+      if (prettyUrls && req.url.split("?")[0] === "/index.html") {
+        res.writeHead(308, {location:"/"});
+        return res.end();
+      }
       const path = req.url.split("?")[0] === "/" ? "/index.html" : req.url.split("?")[0];
       try {
         const body = readFileSync(join(ROOT, path));
@@ -536,7 +540,7 @@ test("app themes persist separately from artwork, saved projects and share URLs"
 // Exercise the shipped files from a real origin. Going offline must leave both
 // the gallery and lazy-loaded PDF reader available, without caching QR data.
 test("offline tools, editable layers and collection exports", {timeout:90_000}, async t=>{
-  const {srv,port}=await serve();
+  const {srv,port}=await serve({prettyUrls:true});
   const {proc,ws}=await launchChrome(14800+Math.floor(Math.random()*500));
   const c=cdp(ws); await c.ready;
   t.after(()=>{c.close();proc.kill();srv.close();});
@@ -551,9 +555,14 @@ test("offline tools, editable layers and collection exports", {timeout:90_000}, 
   await c.send("Page.navigate",{url});
   await c.evaluate(ready);
   await c.evaluate("navigator.serviceWorker.ready.then(()=>true)");
+  assert.equal(await c.evaluate("caches.match(location.origin+'/').then(r=>r?.ok && !r.redirected)"),true);
+  const repeat = await c.send("Page.navigate",{url});
+  assert.ifError(repeat.errorText);
+  await c.evaluate(ready);
   await c.send("Network.enable");
   await c.send("Network.emulateNetworkConditions",{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
-  await c.send("Page.navigate",{url:url+"?data=offline-check-123"});
+  const offline = await c.send("Page.navigate",{url:url+"?data=offline-check-123"});
+  assert.ifError(offline.errorText);
   await c.evaluate(ready);
   const check=await c.evaluate(`(async()=>{
     const delay=ms=>new Promise(r=>setTimeout(r,ms));
